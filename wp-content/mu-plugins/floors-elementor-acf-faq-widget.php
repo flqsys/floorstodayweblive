@@ -381,6 +381,10 @@ add_action('elementor/widgets/register', function ($widgets_manager) {
                     : $this->get_acf_items($settings);
 
                 if (empty($items) && ($settings['source'] ?? 'acf') === 'acf') {
+                    // Visitors see nothing when this post has no FAQ rows; the hint is only for the Elementor editor.
+                    if (!ft_acf_faq_is_elementor_editor()) {
+                        return;
+                    }
                     $items = $this->get_manual_items([
                         'manual_items' => [
                             ['question' => __('No ACF FAQ rows found', 'floors-today'), 'answer' => __('Check your repeater field name and sub field names.', 'floors-today')],
@@ -439,6 +443,56 @@ add_action('elementor/widgets/register', function ($widgets_manager) {
 
     $widgets_manager->register(new FT_Elementor_ACF_FAQ_Widget());
 });
+
+/** True while Elementor is editing or previewing (not for normal visitors). */
+function ft_acf_faq_is_elementor_editor() {
+    if (!class_exists('\Elementor\Plugin') || !isset(\Elementor\Plugin::$instance)) {
+        return false;
+    }
+    $elementor = \Elementor\Plugin::$instance;
+    return (isset($elementor->editor) && $elementor->editor->is_edit_mode())
+        || (isset($elementor->preview) && $elementor->preview->is_preview_mode());
+}
+
+/**
+ * FAQPage schema on product pages, from the product's "FAQs Tabs" (faqs_tabs) rows,
+ * the same rows the ACF FAQ Toggle widget shows on the Product Post template.
+ */
+add_action('wp_head', function () {
+    if (!is_singular('our-products') || !function_exists('get_field')) {
+        return;
+    }
+    $rows = get_field('faqs_tabs', get_queried_object_id());
+    if (!is_array($rows)) {
+        return;
+    }
+    $clean = function ($text) {
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(wp_strip_all_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    };
+    $questions = [];
+    foreach ($rows as $row) {
+        $q = $clean($row['question'] ?? '');
+        $a = $clean($row['answer'] ?? '');
+        if ($q === '' || $a === '') {
+            continue;
+        }
+        $questions[] = [
+            '@type' => 'Question',
+            'name' => $q,
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $a],
+        ];
+    }
+    if (!$questions) {
+        return;
+    }
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        '@id' => get_permalink() . '#faq',
+        'mainEntity' => $questions,
+    ];
+    echo '<script type="application/ld+json" class="ft-faq-schema">' . wp_json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "</script>\n";
+}, 30);
 
 add_action('wp_enqueue_scripts', 'ft_elementor_acf_faq_assets');
 add_action('elementor/editor/after_enqueue_styles', 'ft_elementor_acf_faq_assets');
