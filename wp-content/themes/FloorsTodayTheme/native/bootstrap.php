@@ -18,6 +18,7 @@ define('FT_NATIVE_OPTION', 'ft_native_parts');
 function ft_native_parts() {
     return [
         'product' => 'Product pages (all 5 categories)',
+        'category' => 'Category pages (Solid Hardwood, Engineered Hardwood, Laminate, Vinyl, Carpet)',
     ];
 }
 
@@ -34,6 +35,9 @@ function ft_native_is_on($part) {
 function ft_native_request_part() {
     if (is_singular('our-products')) {
         return 'product';
+    }
+    if (is_tax('categories')) {
+        return 'category';
     }
     return '';
 }

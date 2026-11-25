@@ -28,7 +28,7 @@ function ftn_admin_page() {
             update_option(FT_NATIVE_OPTION, $on, true);
             $notice = 'Saved.';
         } elseif ($_POST['ftn_action'] === 'import') {
-            $log = ftn_import_product_from_elementor(!empty($_POST['ftn_overwrite']));
+            $log = array_merge(ftn_import_product_from_elementor(!empty($_POST['ftn_overwrite'])), ftn_import_categories_from_elementor(!empty($_POST['ftn_overwrite'])));
             $notice = 'Copied from Elementor: ' . ($log ? implode('; ', $log) : 'nothing to copy (fields already filled)') . '.';
         }
     }
@@ -169,6 +169,51 @@ function ftn_import_product_from_elementor($overwrite = false) {
                 update_field('ftn_pp_cards', $cards, FTN_PP_OPTIONS);
                 $log[] = count($cards) . ' category cards';
             }
+        }
+    }
+    return $log;
+}
+
+/**
+ * Copy category-page texts from the Elementor "Product Category Style - <category>" templates.
+ */
+function ftn_import_categories_from_elementor($overwrite = false) {
+    if (!function_exists('update_field')) {
+        return ['ACF is not active'];
+    }
+    $log = [];
+    $templates = get_posts(['post_type' => 'elementor_library', 'post_status' => 'publish', 'numberposts' => -1, 'meta_key' => '_elementor_template_type', 'meta_value' => 'archive']);
+    foreach ($templates as $tpl) {
+        $term_id = 0;
+        foreach ((array) get_post_meta($tpl->ID, '_elementor_conditions', true) as $c) {
+            if (preg_match('#^include/archive/categories/(\d+)$#', (string) $c, $m)) {
+                $term_id = (int) $m[1];
+            }
+        }
+        $term = $term_id ? get_term($term_id, 'categories') : null;
+        $data = json_decode((string) get_post_meta($tpl->ID, '_elementor_data', true), true);
+        if (!$term || is_wp_error($term) || !is_array($data) || count($data) < 2) {
+            continue;
+        }
+        $find_title = $find_text = '';
+        ftn_elementor_walk([$data[1]], function ($el) use (&$find_title, &$find_text) {
+            if (($el['widgetType'] ?? '') === 'heading' && $find_title === '') $find_title = trim((string) ($el['settings']['title'] ?? ''));
+            if (($el['widgetType'] ?? '') === 'text-editor' && $find_text === '') $find_text = trim(wp_strip_all_tags((string) ($el['settings']['editor'] ?? '')));
+        });
+        $values = [
+            'ftn_cat_hero_image' => (int) ($data[0]['settings']['background_image']['id'] ?? 0) ?: '',
+            'ftn_cat_find_title' => $find_title,
+            'ftn_cat_find_text' => $find_text,
+            'ftn_cat_newsletter' => strpos(wp_json_encode($data), 'floors_newsletter_cta') !== false ? 1 : 0,
+        ];
+        $acf_term = 'categories_' . $term->term_id;
+        foreach ($values as $field => $value) {
+            $current = get_field($field, $acf_term, false);
+            if ($value === '' || (!$overwrite && $current !== null && $current !== '' && $current !== false)) {
+                continue;
+            }
+            update_field($field, $value, $acf_term);
+            $log[] = $term->name . ': ' . $field;
         }
     }
     return $log;

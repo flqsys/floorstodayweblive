@@ -67,6 +67,10 @@ add_action('acf/init', function () {
             ['key' => 'field_ftn_cat_intro_text', 'label' => 'Product page: intro text', 'name' => 'ftn_pp_intro_text', 'type' => 'textarea', 'rows' => 3, 'new_lines' => ''],
             ['key' => 'field_ftn_cat_intro_image', 'label' => 'Product page: image next to the specifications', 'name' => 'ftn_pp_intro_image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium'],
             ['key' => 'field_ftn_cat_natural', 'label' => 'Product page: show the natural colour variation note', 'name' => 'ftn_pp_natural_note', 'type' => 'true_false', 'ui' => 1, 'instructions' => 'Only on products whose "Natural colour variation" field is Yes.'],
+            ['key' => 'field_ftn_cat_hero_image', 'label' => 'Category page: background image at the top', 'name' => 'ftn_cat_hero_image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'instructions' => 'The big title is the "Category title" field; the text under it is this category\'s Description.'],
+            ['key' => 'field_ftn_cat_find_title', 'label' => 'Category page: heading above the product filter', 'name' => 'ftn_cat_find_title', 'type' => 'text'],
+            ['key' => 'field_ftn_cat_find_text', 'label' => 'Category page: text above the product filter', 'name' => 'ftn_cat_find_text', 'type' => 'textarea', 'rows' => 3, 'new_lines' => ''],
+            ['key' => 'field_ftn_cat_newsletter', 'label' => 'Category page: show the newsletter band', 'name' => 'ftn_cat_newsletter', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1],
         ],
     ]);
 });

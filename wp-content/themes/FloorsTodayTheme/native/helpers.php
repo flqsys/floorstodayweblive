@@ -80,6 +80,34 @@ function ftn_term_field($term, $name) {
     return $d[$map[$name]] ?? '';
 }
 
+const FTN_CAT_ARROW_IMAGE = 1274; // red/gold down-arrow used in the category hero
+
+/** Category page fields, falling back to the wording/images used on the site today. */
+function ftn_cat_field($term, $name) {
+    $value = ($term && function_exists('get_field')) ? get_field($name, $term) : null;
+    if ($name === 'ftn_cat_newsletter') {
+        // Stored as '0' or '1'; empty (never saved) means the site's current setting.
+        $raw = ($term && function_exists('get_field')) ? get_field($name, $term, false) : null;
+        if ($raw !== null && $raw !== '' && $raw !== false) {
+            return (bool) $raw;
+        }
+        return ($term ? $term->slug : '') !== 'vinyl';
+    }
+    if ($value !== null && $value !== '' && $value !== false) {
+        return $value;
+    }
+    $defaults = [
+        'solid-hardwood' => [1269, 'Find the Perfect Solid Hardwood Flooring', 'Discover timeless solid hardwood flooring crafted from genuine wood for unmatched beauty and long-lasting value. Choose from a wide selection of species, colors, widths, and finishes to complement any home. Use the filters below to find the perfect hardwood floor backed by professional installation and our 3-Year Limited Warranty.'],
+        'engineered-hardwood' => [1310, 'Find the Perfect Engineered Hardwood Flooring', 'Enjoy the authentic beauty of real wood with the added stability of engineered hardwood flooring. Designed for today\'s homes, engineered hardwood offers exceptional durability and versatility for every room. Browse our collection below and filter by style, color, species, width, finish, and price.'],
+        'laminate' => [1296, 'Stylish & Durable Laminate Flooring', 'Upgrade your home with affordable laminate flooring that delivers the realistic appearance of hardwood while providing outstanding durability and easy maintenance. Browse waterproof and scratch-resistant options using the filters below to find the perfect match for your lifestyle and budget.'],
+        'vinyl' => [1302, 'Shop Waterproof Luxury Vinyl Flooring', 'Find premium luxury vinyl flooring designed to withstand busy households, pets, and everyday life. Available in realistic wood and stone looks, our waterproof vinyl combines comfort, durability, and easy maintenance. Filter by color, thickness, wear layer, brand, and price to discover your ideal floor.'],
+        'carpet' => [1307, 'Find the Perfect Carpet Flooring', 'Create a warm and inviting space with our collection of premium carpet flooring. From soft plush textures to durable family-friendly options, you\'ll find styles perfect for bedrooms, living rooms, stairs, and more. Use the filters below to compare colors, textures, brands, and prices for your next project.'],
+    ];
+    $d = $defaults[$term ? $term->slug : ''] ?? [0, '', ''];
+    $map = ['ftn_cat_hero_image' => 0, 'ftn_cat_find_title' => 1, 'ftn_cat_find_text' => 2];
+    return $d[$map[$name] ?? -1] ?? '';
+}
+
 /** One "You may also love" card. */
 function ftn_product_card($post_id) {
     $image = get_the_post_thumbnail_url($post_id, 'large');
