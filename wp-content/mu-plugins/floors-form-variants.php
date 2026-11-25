@@ -165,7 +165,7 @@ function ft_next_booking_form_products_shortcode($atts) {
                 };
                 var s = document.createElement('script');
                 s.async = true;
-                s.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($google_places_key); ?>&libraries=places&callback=__ftPlacesReady';
+                s.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($google_places_key); ?>&libraries=places&loading=async&callback=__ftPlacesReady';
                 document.head.appendChild(s);
             }
         </script>

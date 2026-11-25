@@ -1324,7 +1324,7 @@ add_action('template_redirect', function () {
     $gplaces_key = sanitize_text_field($settings['google_places_api_key'] ?? '');
     if ($gplaces_key) {
         $seo_tags .= '<script>window.__ftPlacesScript=true;window.__ftPlacesReady=function(){window.__ftPlacesLoaded=true;document.dispatchEvent(new CustomEvent(\'ft:places:ready\'));};</script>' . "\n";
-        $seo_tags .= '<script async src="https://maps.googleapis.com/maps/api/js?key=' . esc_attr($gplaces_key) . '&libraries=places&callback=__ftPlacesReady"></script>' . "\n";
+        $seo_tags .= '<script async src="https://maps.googleapis.com/maps/api/js?key=' . esc_attr($gplaces_key) . '&libraries=places&loading=async&callback=__ftPlacesReady"></script>' . "\n";
     }
 
     $html = str_replace('</head>', $seo_tags . ft_next_homepage_runtime_bridge($settings) . '</head>', $html);
@@ -6276,7 +6276,7 @@ function ft_next_booking_form_shortcode() {
                 };
                 var s = document.createElement('script');
                 s.async = true;
-                s.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($google_places_key); ?>&libraries=places&callback=__ftPlacesReady';
+                s.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($google_places_key); ?>&libraries=places&loading=async&callback=__ftPlacesReady';
                 document.head.appendChild(s);
             }
         </script>
