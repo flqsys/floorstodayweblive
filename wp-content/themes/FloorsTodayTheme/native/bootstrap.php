@@ -1,0 +1,108 @@
+<?php
+/**
+ * Floors Today native templates: pages rendered by our own PHP templates instead of Elementor.
+ *
+ * Each part (product pages, category pages, ...) is switched on separately in
+ * Appearance > Native Pages, so parts can go live one at a time and be switched back instantly.
+ * Admins can preview any part before switching it on with ?ft_native=1 (or force Elementor with ?ft_native=0).
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('FT_NATIVE_DIR', __DIR__);
+define('FT_NATIVE_OPTION', 'ft_native_parts');
+
+/** Parts that have a native template, with the label shown in the admin page. */
+function ft_native_parts() {
+    return [
+        'product' => 'Product pages (all 5 categories)',
+    ];
+}
+
+/** Is this part rendered natively for the current request? */
+function ft_native_is_on($part) {
+    if (isset($_GET['ft_native']) && current_user_can('edit_theme_options')) {
+        return $_GET['ft_native'] === '1';
+    }
+    $on = get_option(FT_NATIVE_OPTION, []);
+    return is_array($on) && !empty($on[$part]);
+}
+
+/** The part the current request belongs to, or '' when it has no native template. */
+function ft_native_request_part() {
+    if (is_singular('our-products')) {
+        return 'product';
+    }
+    return '';
+}
+
+/** Part rendered natively on this request ('' = Elementor/theme as before). Cached per request. */
+function ft_native_current() {
+    static $current = null;
+    if ($current === null) {
+        $part = ft_native_request_part();
+        $current = ($part !== '' && ft_native_is_on($part)) ? $part : '';
+    }
+    return $current;
+}
+
+require_once FT_NATIVE_DIR . '/fields.php';
+require_once FT_NATIVE_DIR . '/helpers.php';
+if (is_admin()) {
+    require_once FT_NATIVE_DIR . '/admin.php';
+}
+
+/* Route the request to our template. Runs last so Elementor Pro's theme builder can't take it back. */
+add_filter('template_include', function ($template) {
+    $part = ft_native_current();
+    if ($part === '') {
+        return $template;
+    }
+    $file = FT_NATIVE_DIR . '/templates/' . $part . '.php';
+    return is_readable($file) ? $file : $template;
+}, PHP_INT_MAX);
+
+add_filter('body_class', function ($classes) {
+    if (ft_native_current() !== '') {
+        $classes[] = 'ft-native';
+        $classes[] = 'ft-native-' . ft_native_current();
+    }
+    return $classes;
+});
+
+/* Native pages load our CSS/JS and none of Elementor's front-end files. */
+add_action('wp_enqueue_scripts', function () {
+    if (ft_native_current() === '') {
+        return;
+    }
+    $css = FT_NATIVE_DIR . '/assets/native.css';
+    $js = FT_NATIVE_DIR . '/assets/native.js';
+    $base = get_stylesheet_directory_uri() . '/native/assets/';
+    wp_enqueue_style('ft-native-fonts', 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap', [], null);
+    $kit = FT_NATIVE_DIR . '/assets/kit.css';
+    wp_enqueue_style('ft-native-kit', $base . 'kit.css', [], is_readable($kit) ? (string) filemtime($kit) : null);
+    wp_enqueue_style('ft-native', $base . 'native.css', ['ft-native-kit'], is_readable($css) ? (string) filemtime($css) : null);
+    wp_enqueue_script('ft-native', $base . 'native.js', [], is_readable($js) ? (string) filemtime($js) : null, true);
+    wp_localize_script('ft-native', 'ftNative', [
+        'ajaxUrl' => admin_url('admin-ajax.php'),
+    ]);
+}, 20);
+
+add_action('wp_enqueue_scripts', 'ft_native_drop_elementor_assets', 9999);
+add_action('wp_print_styles', 'ft_native_drop_elementor_assets', 9999);
+add_action('wp_print_footer_scripts', 'ft_native_drop_elementor_assets', 1);
+function ft_native_drop_elementor_assets() {
+    if (ft_native_current() === '') {
+        return;
+    }
+    $match = '/^(elementor|e-animation|e-transitions|e-sticky|widget-|swiper|font-awesome|fontawesome|filebird-elementor|elementor-pro|pro-elements|e-gallery|e-popup|elementor-gf-)/';
+    foreach ([wp_styles(), wp_scripts()] as $registry) {
+        foreach ((array) $registry->queue as $handle) {
+            if (preg_match($match, $handle)) {
+                $registry === wp_styles() ? wp_dequeue_style($handle) : wp_dequeue_script($handle);
+            }
+        }
+    }
+}

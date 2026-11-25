@@ -35,6 +35,9 @@ if (is_readable($ft_custom_functions)) {
     require_once $ft_custom_functions;
 }
 
+// Native (non-Elementor) templates, switched on per part in Appearance > Native Pages.
+require_once get_stylesheet_directory() . '/native/bootstrap.php';
+
 if (!function_exists('ft_theme_enqueue_custom_css')) :
     function ft_theme_enqueue_custom_css() {
         $custom_css = get_stylesheet_directory() . '/assets/css/custom.css';

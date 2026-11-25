@@ -1,0 +1,37 @@
+/*
+ * Site-wide base styles: the same rules as Elementor's global "kit" (post-15.css) on the live site,
+ * so pages built without Elementor look the same. Same strength as the kit (body class + element).
+ */
+body.ft-native {
+	--e-global-color-primary: #cc9c2e;
+	--e-global-color-secondary: #383838;
+	--e-global-color-text: #505050;
+	--e-global-color-accent: #235bb8;
+	--e-global-color-2069756: #202020;
+	--e-global-color-eee3b3a: #fcfcfc;
+	--e-global-color-7196412: #e9e9e9;
+	color: #383838;
+}
+.ft-native button,
+.ft-native input[type="button"],
+.ft-native input[type="submit"] {
+	background-color: #235bb8; font-size: 18px; font-weight: 500; color: #fff; border-radius: 20px;
+}
+.ft-native button:hover, .ft-native button:focus,
+.ft-native input[type="button"]:hover, .ft-native input[type="button"]:focus,
+.ft-native input[type="submit"]:hover, .ft-native input[type="submit"]:focus {
+	background-color: transparent; color: #fff; background-image: linear-gradient(234deg, #223d69 0%, #235bb8 100%); border-radius: 20px;
+}
+.ft-native a { color: #202020; }
+.ft-native a:hover { color: #cc9c2e; }
+.ft-native h1 { color: #202020; font-family: "Georgia", sans-serif; font-size: 40px; font-weight: 700; line-height: 48px; }
+.ft-native h2 { color: #202020; font-family: "Georgia", sans-serif; font-size: 36px; font-weight: 600; line-height: 45px; }
+.ft-native h3 { color: #202020; font-family: "Georgia", sans-serif; font-size: 30px; }
+.ft-native h4 { color: #c4a04f; font-family: "Georgia", sans-serif; font-size: 40px; font-weight: 600; }
+.ft-native h5 { color: #cc9c2e; }
+.ft-native h6 { color: #696969; font-family: "Georgia", sans-serif; font-size: 30px; }
+@media (max-width: 767px) {
+	body.ft-native { font-size: 19px; }
+	.ft-native h1 { font-size: 30px; line-height: 1.2em; }
+	.ft-native h2 { font-size: 25px; line-height: 1.4em; }
+}

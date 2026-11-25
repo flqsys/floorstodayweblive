@@ -1,0 +1,153 @@
+/* Floors Today native templates. Sizes match the Elementor pages they replace. */
+
+/* Base typography comes from kit.css (same as the site-wide Elementor kit). */
+.ftn-product img { max-width: 100%; height: auto; }
+
+/* Buttons (same as the site's Elementor buttons) */
+.ft-native .ftn-btn {
+	display: inline-block; border: 0; cursor: pointer;
+	background-color: #235bb8; color: #fff; font-size: 18px; font-weight: 500; line-height: 1;
+	padding: 14px 35px; border-radius: 20px; transition: background-color .3s;
+}
+.ft-native .ftn-btn:hover, .ft-native .ftn-btn:focus { background-color: #cc9c2e; color: #fff; }
+.ft-native .ftn-btn[disabled] { opacity: .6; cursor: default; }
+
+/* Section headings: h2 Georgia 36/45 600 */
+
+/* 1. Title, description, photo, quote box */
+.ftn-top { display: flex; gap: 0; padding: 50px 50px 20px; max-width: 1440px; margin: 0 auto; box-sizing: border-box; }
+.ftn-top__main { flex: 0 0 calc((100% - 30px) * .6); padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ftn-top__side { flex: 0 0 calc((100% - 30px) * .4); margin-left: 30px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ft-native .ftn-product .ftn-title { color: #383838; margin: 0; }
+.ftn-content { color: #313131; font-family: Roboto, sans-serif; font-weight: 400; font-size: 16px; line-height: 24px; }
+.ftn-product .ftn-photo img { display: block; width: 100%; height: 430px; object-fit: cover; border-radius: 9px; }
+.ftn-quote {
+	display: flex; align-items: flex-start; gap: 11px; padding: 15px;
+	background: #fff8e8; border: 1px solid #ccac78; border-radius: 10px; box-shadow: 0 0 10px 0 rgba(0, 0, 0, .15);
+}
+.ftn-quote__icon { flex: 0 0 23px; width: 23px; height: 23px; color: #69727d; }
+.ftn-quote__icon svg { width: 23px; height: 23px; display: block; }
+.ft-native .ftn-product .ftn-quote__text { margin: 0; font-family: Roboto, sans-serif; font-size: 15px; line-height: 22.5px; font-weight: 400; }
+.ftn-alert { position: relative; text-align: start; padding: 15px; border-inline-start: 5px solid #f9f0c3; background-color: #fcf8e3; color: #8a6d3b; }
+.ftn-alert__title { display: block; font-weight: 700; }
+.ftn-alert__text { font-size: 13px; }
+
+/* Centered heading + text blocks ("intro", "You may also love") */
+.ftn-product .ftn-h2 { margin: 0; }
+.ftn-heading { padding: 50px 50px 20px; max-width: 1440px; margin: 0 auto; box-sizing: border-box; text-align: center; display: flex; flex-direction: column; gap: 20px; }
+
+/* 2. Specifications + category image */
+.ftn-specs { display: flex; gap: 30px; padding: 0 50px 50px; max-width: 1440px; margin: 0 auto; box-sizing: border-box; }
+.ftn-specs__list { flex: 0 0 calc((100% - 0px) * .4); min-width: 0; }
+.ftn-specs__image { flex: 1 1 auto; min-height: 300px; border-radius: 10px; background-position: center center; background-repeat: no-repeat; background-size: cover; }
+.ftn-product .itech-product-specifications { border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px 28px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .06); }
+.ftn-product .itech-specifications-title { margin: 0 0 18px; padding-bottom: 14px; color: #111827; font-size: 18px; font-weight: 700; letter-spacing: -.01em; border-bottom: 2px solid #cc9c2e; }
+.ftn-product .itech-specifications-list { display: flex; flex-direction: column; }
+.ftn-product .itech-specification-row { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; align-items: baseline; gap: 16px; padding: 14px 12px; margin: 0 -12px; border-bottom: 1px solid #f1f1f2; line-height: 1.5; border-radius: 6px; transition: background-color .15s ease; }
+.ftn-product .itech-specification-row:hover { background: #f9fafb; }
+.ftn-product .itech-specification-row:last-child { border-bottom: 0; }
+.ftn-product .itech-specification-label { color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.ftn-product .itech-specification-value { color: #111827; font-size: 15px; font-weight: 600; }
+
+/* 3. Key features + booking form (light grey band) */
+.ftn-features { background: #fafafa; padding: 0 100px; }
+.ftn-features__inner { display: flex; align-items: center; justify-content: space-evenly; gap: 20px; max-width: 1340px; margin: 0 auto; padding: 100px 0; box-sizing: border-box; }
+.ftn-features__text { flex: 0 0 calc((100% - 20px) / 2); padding-right: 50px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ftn-product .ftn-features__text .ftn-h2 { color: #383838; }
+.ftn-features__body { font-family: Roboto, sans-serif; font-weight: 400; line-height: 30px; color: #313131; }
+.ftn-features__form { flex: 0 0 calc((100% - 20px) / 2); min-width: 0; }
+
+/* 4. FAQ */
+.ftn-faq { padding: 50px 50px 0; }
+.ftn-faq__inner { width: 70%; max-width: 70%; margin: 0 auto; }
+.ftn-faq .ft-acf-faq { --ft-faq-accent: #235bb8; --ft-faq-border: #e5e7eb; --ft-faq-tab-bg: #fff; --ft-faq-tab-hover-bg: #f8fafc; --ft-faq-tab-active-bg: #fff; --ft-faq-answer-active-bg: transparent; --ft-faq-text: #111827; --ft-faq-icon: #9ca3af; }
+.ftn-product .ftn-faq .ft-acf-faq__title { color: #235bb8; font-family: Georgia, serif !important; font-size: 36px; line-height: 45px; font-weight: 600; margin: 0 0 22px !important; }
+.ftn-faq .ft-acf-faq__list { gap: 10px; }
+
+/* 5. You may also love: product cards */
+.ftn-related { max-width: 1360px; margin: 0 auto; padding: 10px; box-sizing: border-box; }
+.ftn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 50px; }
+.ftn-card {
+	position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 350px;
+	border-radius: 15px; overflow: hidden; text-decoration: none;
+	background-image: var(--ftn-card-bg); background-position: center center; background-repeat: no-repeat; background-size: cover;
+	transition: background .3s;
+}
+.ftn-card::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(180deg, #fff4da 0%, #cc9c2e 100%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.ftn-card.has-hover:hover { background-image: var(--ftn-card-hover); }
+.ftn-card:hover::before { opacity: .18; }
+.ftn-card__title { position: relative; display: block; padding: 15px; background-color: rgba(35, 91, 184, .48); box-shadow: 0 0 10px 0 rgba(0, 0, 0, .5); }
+.ftn-card__name { display: block; font-family: Georgia, serif; font-size: 16px; line-height: 29px; font-weight: 600; color: #fff; }
+.ftn-more { text-align: center; margin-top: 37px; }
+
+/* 6. Flooring solutions: category cards */
+.ftn-solutions-head { max-width: 879px; margin: 0 auto; padding: 70px 0 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.ftn-product .ftn-solutions-head .ftn-h2 { color: #383838; }
+.ftn-solutions { display: flex; padding: 40px 100px 100px; max-width: 1440px; margin: 0 auto; box-sizing: border-box; }
+.ftn-cta { flex: 1 1 0; min-width: 0; padding: 10px; display: flex; flex-direction: column; }
+.ftn-cta__content { background: #f9fafa; padding: 35px; text-align: center; display: flex; flex-direction: column; }
+.ftn-product .ftn-cta__title { font-size: 23px; line-height: 27.6px; font-weight: 500; color: #3f444b; margin: 0 0 15px; font-family: inherit; }
+.ftn-cta__text { color: #3f444b; font-size: 16px; line-height: 24px; margin-bottom: 15px; }
+.ft-native .ftn-product .ftn-cta__btn { display: inline-block; align-self: center; font-family: Roboto, sans-serif; font-size: 18px; line-height: 1; font-weight: 500; color: #cc9c2e; border: 1px solid #cc9c2e; border-radius: 20px; padding: 10px 20px; text-decoration: none; transition: background-color .3s; }
+.ft-native .ftn-product .ftn-cta__btn:hover { background-color: #f0f0f0; color: #cc9c2e; }
+.ftn-cta__image { display: block; position: relative; min-height: 222px; overflow: hidden; }
+.ftn-cta__image span { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 1.5s; }
+.ftn-cta:hover .ftn-cta__image span { transform: scale(1.2); }
+
+/* 7. Newsletter band */
+.ftn-newsletter { background-image: linear-gradient(180deg, #235bb8 0%, #1b3a6f 100%); padding: 0 0 30px; }
+.ftn-newsletter__inner { max-width: 1340px; margin: 0 auto; }
+
+/* Tablet */
+@media (max-width: 1024px) {
+	.ftn-top { flex-direction: column; padding: 20px; }
+	.ftn-top__main, .ftn-top__side { flex-basis: auto; width: 100%; margin-left: 0; }
+	.ft-native .ftn-product .ftn-title { text-align: center; }
+	.ftn-heading { padding: 20px; }
+	.ftn-specs { flex-direction: column; padding: 20px; }
+	.ftn-specs__list { flex-basis: auto; }
+	.ftn-specs__image { min-height: 403px; background-position: 0 -61px; }
+	.ftn-features { padding: 0 20px; }
+	.ftn-features__inner { flex-direction: column; padding: 20px 0; }
+	.ftn-features__text, .ftn-features__form { flex-basis: auto; width: 100%; padding-right: 0; }
+	.ftn-product .ftn-features__text .ftn-h2 { text-align: center; }
+	.ftn-faq__inner { width: 100%; max-width: 100%; }
+	.ftn-related { padding: 20px; }
+	.ftn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.ftn-solutions-head { padding: 20px; }
+	.ftn-solutions { flex-wrap: wrap; padding: 20px; }
+	.ftn-cta { flex: 0 0 50%; }
+	.ftn-cta:last-child { flex-basis: 100%; }
+}
+
+/* Phone */
+@media (max-width: 767px) {
+	.ftn-product .ftn-faq .ft-acf-faq__title { font-size: 25px; line-height: 1.4em; }
+	.ft-native .ftn-product .ftn-title { font-size: 30px; line-height: 1.2em; }
+	.ftn-content { font-size: 19px; line-height: 28.5px; }
+	.ftn-top { padding: 10px; }
+	.ftn-product .ftn-photo img { height: 265px; }
+	.ftn-alert { padding: 10px; }
+	.ftn-heading { padding: 15px; }
+	.ftn-specs { padding: 15px; }
+	.ftn-specs__image { min-height: 290px; background-position: center center; }
+	.ftn-faq { padding: 20px; }
+	.ftn-grid { grid-template-columns: 1fr; }
+	.ftn-solutions { padding: 0; }
+	.ftn-cta, .ftn-cta:last-child { flex-basis: 100%; }
+	.ftn-cta__text { font-size: 19px; line-height: 28.5px; }
+}
+
+/* Specifications table: one column on small phones (as on the Elementor page) */
+@media (max-width: 480px) {
+	.ftn-product .itech-product-specifications { padding: 18px 20px; }
+	.ftn-product .itech-specification-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+/* Vinyl's Elementor template had custom heading sizes switched on (42/52) for these two headings; kept as on live. */
+.ftn-product.ftn-cat-vinyl .ftn-features__text .ftn-h2,
+.ftn-product.ftn-cat-vinyl .ftn-solutions-head .ftn-h2 { font-size: 42px; line-height: 52px; }
+@media (max-width: 767px) {
+	.ftn-product.ftn-cat-vinyl .ftn-features__text .ftn-h2,
+	.ftn-product.ftn-cat-vinyl .ftn-solutions-head .ftn-h2 { font-size: 25px; line-height: 1.2em; }
+}

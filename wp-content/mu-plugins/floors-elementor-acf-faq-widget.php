@@ -392,57 +392,106 @@ add_action('elementor/widgets/register', function ($widgets_manager) {
                     ]);
                 }
 
-                $widget_id = 'ft-acf-faq-' . $this->get_id();
-                ?>
-                <style>
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__item { width:100%; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__question { position:relative !important; display:block !important; width:100% !important; height:auto !important; padding-right:56px !important; background:transparent !important; text-align:left !important; white-space:normal !important; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__question-text { display:block !important; width:100% !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:break-word !important; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__icon { position:absolute !important; top:50% !important; right:20px !important; left:auto !important; display:inline-flex !important; width:22px !important; height:22px !important; margin:0 !important; transform:translateY(-50%) !important; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__icon > span { position:absolute !important; inset:0 !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; transition:opacity .18s ease, transform .18s ease; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__icon-closed { opacity:1 !important; transform:scale(1) rotate(0) !important; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__icon-open { opacity:0 !important; transform:scale(.75) rotate(-45deg) !important; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__item.is-open .ft-acf-faq__icon-closed { opacity:0 !important; transform:scale(.75) rotate(45deg) !important; }
-                    #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__item.is-open .ft-acf-faq__icon-open { opacity:1 !important; transform:scale(1) rotate(0) !important; }
-                    @media (max-width:640px) { #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__question { padding-right:48px !important; } #<?php echo esc_attr($widget_id); ?> .ft-acf-faq__icon { right:16px !important; } }
-                </style>
-                <div id="<?php echo esc_attr($widget_id); ?>" class="ft-acf-faq">
-                    <?php if (!empty($settings['main_title'])) : ?>
-                        <h2 class="ft-acf-faq__title"><?php echo esc_html($settings['main_title']); ?></h2>
-                    <?php endif; ?>
-                    <?php if (!empty($settings['description'])) : ?>
-                        <div class="ft-acf-faq__description"><?php echo wp_kses_post(wpautop($settings['description'])); ?></div>
-                    <?php endif; ?>
-                    <div class="ft-acf-faq__list">
-                        <?php foreach ($items as $index => $item) :
-                            $open = $index === 0 && ($settings['first_open'] ?? '') === 'yes';
-                            $button_id = $widget_id . '-button-' . $index;
-                            $panel_id = $widget_id . '-panel-' . $index;
-                            ?>
-                            <div class="ft-acf-faq__item <?php echo $open ? 'is-open' : ''; ?>">
-                                <button id="<?php echo esc_attr($button_id); ?>" class="ft-acf-faq__question" type="button" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr($panel_id); ?>">
-                                    <span class="ft-acf-faq__question-text"><?php echo esc_html($item['question']); ?></span>
-                                    <span class="ft-acf-faq__icon" aria-hidden="true">
-                                        <span class="ft-acf-faq__icon-closed"><?php $this->render_faq_icon($settings['closed_icon'] ?? [], '+'); ?></span>
-                                        <span class="ft-acf-faq__icon-open"><?php $this->render_faq_icon($settings['open_icon'] ?? [], '-'); ?></span>
-                                    </span>
-                                </button>
-                                <div id="<?php echo esc_attr($panel_id); ?>" class="ft-acf-faq__answer" role="region" aria-labelledby="<?php echo esc_attr($button_id); ?>" aria-hidden="<?php echo $open ? 'false' : 'true'; ?>">
-                                    <div class="ft-acf-faq__answer-inner">
-                                        <?php echo wp_kses_post(wpautop($item['answer'])); ?>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-                <?php
+                ob_start();
+                $this->render_faq_icon($settings['closed_icon'] ?? [], '+');
+                $closed_icon = ob_get_clean();
+                ob_start();
+                $this->render_faq_icon($settings['open_icon'] ?? [], '-');
+                $open_icon = ob_get_clean();
+
+                echo ft_acf_faq_markup('ft-acf-faq-' . $this->get_id(), $items, [
+                    'main_title' => $settings['main_title'] ?? '',
+                    'description' => $settings['description'] ?? '',
+                    'first_open' => ($settings['first_open'] ?? '') === 'yes',
+                    'icon_closed' => $closed_icon,
+                    'icon_open' => $open_icon,
+                ]);
             }
         }
     }
 
     $widgets_manager->register(new FT_Elementor_ACF_FAQ_Widget());
 });
+
+/**
+ * FAQ accordion markup, shared by the Elementor widget and the native (non-Elementor) templates.
+ * $items = [['question' => '', 'answer' => ''], ...]. Returns '' when there are no items.
+ */
+function ft_acf_faq_markup($widget_id, array $items, array $opts = []) {
+    if (!$items) {
+        return '';
+    }
+    $plus = '<svg aria-hidden="true" class="e-font-icon-svg e-fas-plus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H272V64c0-17.67-14.33-32-32-32h-32c-17.67 0-32 14.33-32 32v144H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h144v144c0 17.67 14.33 32 32 32h32c17.67 0 32-14.33 32-32V304h144c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg>';
+    $minus = '<svg aria-hidden="true" class="e-font-icon-svg e-fas-minus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h384c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg>';
+    $icon_closed = isset($opts['icon_closed']) && $opts['icon_closed'] !== '' ? $opts['icon_closed'] : $plus;
+    $icon_open = isset($opts['icon_open']) && $opts['icon_open'] !== '' ? $opts['icon_open'] : $minus;
+    $id = esc_attr($widget_id);
+
+    ob_start();
+    ?>
+    <style>
+        #<?php echo $id; ?> .ft-acf-faq__item { width:100%; }
+        #<?php echo $id; ?> .ft-acf-faq__question { position:relative !important; display:block !important; width:100% !important; height:auto !important; padding-right:56px !important; background:transparent !important; text-align:left !important; white-space:normal !important; }
+        #<?php echo $id; ?> .ft-acf-faq__question-text { display:block !important; width:100% !important; white-space:normal !important; overflow-wrap:break-word !important; word-break:break-word !important; }
+        #<?php echo $id; ?> .ft-acf-faq__icon { position:absolute !important; top:50% !important; right:20px !important; left:auto !important; display:inline-flex !important; width:22px !important; height:22px !important; margin:0 !important; transform:translateY(-50%) !important; }
+        #<?php echo $id; ?> .ft-acf-faq__icon > span { position:absolute !important; inset:0 !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; transition:opacity .18s ease, transform .18s ease; }
+        #<?php echo $id; ?> .ft-acf-faq__icon-closed { opacity:1 !important; transform:scale(1) rotate(0) !important; }
+        #<?php echo $id; ?> .ft-acf-faq__icon-open { opacity:0 !important; transform:scale(.75) rotate(-45deg) !important; }
+        #<?php echo $id; ?> .ft-acf-faq__item.is-open .ft-acf-faq__icon-closed { opacity:0 !important; transform:scale(.75) rotate(45deg) !important; }
+        #<?php echo $id; ?> .ft-acf-faq__item.is-open .ft-acf-faq__icon-open { opacity:1 !important; transform:scale(1) rotate(0) !important; }
+        @media (max-width:640px) { #<?php echo $id; ?> .ft-acf-faq__question { padding-right:48px !important; } #<?php echo $id; ?> .ft-acf-faq__icon { right:16px !important; } }
+    </style>
+    <div id="<?php echo $id; ?>" class="ft-acf-faq">
+        <?php if (!empty($opts['main_title'])) : ?>
+            <h2 class="ft-acf-faq__title"><?php echo esc_html($opts['main_title']); ?></h2>
+        <?php endif; ?>
+        <?php if (!empty($opts['description'])) : ?>
+            <div class="ft-acf-faq__description"><?php echo wp_kses_post(wpautop($opts['description'])); ?></div>
+        <?php endif; ?>
+        <div class="ft-acf-faq__list">
+            <?php foreach (array_values($items) as $index => $item) :
+                $open = $index === 0 && !empty($opts['first_open']);
+                $button_id = $widget_id . '-button-' . $index;
+                $panel_id = $widget_id . '-panel-' . $index;
+                ?>
+                <div class="ft-acf-faq__item <?php echo $open ? 'is-open' : ''; ?>">
+                    <button id="<?php echo esc_attr($button_id); ?>" class="ft-acf-faq__question" type="button" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr($panel_id); ?>">
+                        <span class="ft-acf-faq__question-text"><?php echo esc_html($item['question']); ?></span>
+                        <span class="ft-acf-faq__icon" aria-hidden="true">
+                            <span class="ft-acf-faq__icon-closed"><?php echo $icon_closed; // SVG/icon markup ?></span>
+                            <span class="ft-acf-faq__icon-open"><?php echo $icon_open; // SVG/icon markup ?></span>
+                        </span>
+                    </button>
+                    <div id="<?php echo esc_attr($panel_id); ?>" class="ft-acf-faq__answer" role="region" aria-labelledby="<?php echo esc_attr($button_id); ?>" aria-hidden="<?php echo $open ? 'false' : 'true'; ?>">
+                        <div class="ft-acf-faq__answer-inner">
+                            <?php echo wp_kses_post(wpautop($item['answer'])); ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/** FAQ rows from an ACF repeater on a post, in the shape ft_acf_faq_markup() takes. */
+function ft_acf_faq_rows($post_id, $field = 'faqs_tabs', $q = 'question', $a = 'answer') {
+    if (!function_exists('get_field')) {
+        return [];
+    }
+    $rows = get_field($field, $post_id);
+    $items = [];
+    foreach (is_array($rows) ? $rows : [] as $row) {
+        $question = (string) ($row[$q] ?? '');
+        $answer = (string) ($row[$a] ?? '');
+        if (trim(wp_strip_all_tags($question)) === '' && trim(wp_strip_all_tags($answer)) === '') {
+            continue;
+        }
+        $items[] = ['question' => $question, 'answer' => $answer];
+    }
+    return $items;
+}
 
 /** True while Elementor is editing or previewing (not for normal visitors). */
 function ft_acf_faq_is_elementor_editor() {
