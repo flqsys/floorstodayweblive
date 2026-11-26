@@ -12,6 +12,7 @@ add_action( 'wp_enqueue_scripts', 'child_theme_configurator_css', 10 );
 
 // Theme basics (menus, logo, base styles, header/footer switch). FloorsToday stands on its own, no parent theme.
 require_once get_stylesheet_directory() . '/inc/base.php';
+require_once get_stylesheet_directory() . '/inc/mobile.php'; // phone comfort fixes
 
 // Load Floors Today site-specific customizations.
 $ft_custom_functions = get_stylesheet_directory() . '/sites-edit/custom-functions.php';

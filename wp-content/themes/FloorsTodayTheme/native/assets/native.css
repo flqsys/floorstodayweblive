@@ -20,11 +20,15 @@
 .ftn-top__side { flex: 0 0 calc((100% - 30px) * .4); margin-left: 30px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .ft-native .ftn-product .ftn-title { color: #383838; margin: 0; }
 .ftn-content { color: #313131; font-family: Roboto, sans-serif; font-weight: 400; font-size: 16px; line-height: 24px; }
+/* Text written in Elementor sat in one Elementor box, which added 10px around it. */
+.ftn-content--boxed { padding: 10px; }
 .ftn-product .ftn-photo img { display: block; width: 100%; height: 430px; object-fit: cover; border-radius: 9px; }
 .ftn-quote {
 	display: flex; align-items: flex-start; gap: 11px; padding: 15px;
 	background: #fff8e8; border: 1px solid #ccac78; border-radius: 10px; box-shadow: 0 0 10px 0 rgba(0, 0, 0, .15);
 }
+/* Solid Hardwood product template: light blue box without a border. */
+.ftn-cat-solid-hardwood .ftn-quote { border: 0; background: #e8f6ff; }
 .ftn-quote__icon { flex: 0 0 23px; width: 23px; height: 23px; color: #69727d; }
 .ftn-quote__icon svg { width: 23px; height: 23px; display: block; }
 .ft-native .ftn-product .ftn-quote__text { margin: 0; font-family: Roboto, sans-serif; font-size: 15px; line-height: 22.5px; font-weight: 400; }
@@ -114,6 +118,7 @@
 	.ftn-faq__inner { width: 100%; max-width: 100%; }
 	.ftn-related { padding: 20px; }
 	.ftn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.ftn-cat-carpet .ftn-grid { gap: 30px; }
 	.ftn-solutions-head { padding: 20px; }
 	.ftn-solutions { flex-wrap: wrap; padding: 20px; }
 	.ftn-cta { flex: 0 0 50%; }
@@ -132,6 +137,7 @@
 	.ftn-specs { padding: 15px; }
 	.ftn-specs__image { min-height: 290px; background-position: center center; }
 	.ftn-faq { padding: 20px; }
+	.ftn-cat-laminate .ftn-faq { padding: 10px 20px; }
 	.ftn-grid { grid-template-columns: 1fr; }
 	.ftn-solutions { padding: 0; }
 	.ftn-cta, .ftn-cta:last-child { flex-basis: 100%; }
@@ -146,7 +152,8 @@
 
 /* Vinyl's Elementor template had custom heading sizes switched on (42/52) for these two headings; kept as on live. */
 .ftn-product.ftn-cat-vinyl .ftn-features__text .ftn-h2,
-.ftn-product.ftn-cat-vinyl .ftn-solutions-head .ftn-h2 { font-size: 42px; line-height: 52px; }
+.ftn-product.ftn-cat-vinyl .ftn-solutions-head .ftn-h2 { font-size: 42px; line-height: 52px; font-weight: 700; }
+.ftn-product.ftn-cat-vinyl .ftn-features .ftn-h2 { font-weight: 700; }
 @media (max-width: 767px) {
 	.ftn-product.ftn-cat-vinyl .ftn-features__text .ftn-h2,
 	.ftn-product.ftn-cat-vinyl .ftn-solutions-head .ftn-h2 { font-size: 25px; line-height: 1.2em; }
@@ -171,7 +178,7 @@
 .ftn-hero__ring span { position: absolute; left: 50%; top: 50%; width: 17px; height: 17px; border-radius: 50%; background: rgba(204, 156, 46, .32); transform: translate(-50%, -50%); }
 @keyframes ftn-ring { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .ftn-hero__ring::before { animation: none; } }
-.ftn-find { max-width: 1090px; margin: 0 auto; padding: 50px 0 0; text-align: center; display: flex; flex-direction: column; gap: 20px; box-sizing: content-box; }
+.ftn-find { max-width: 1090px; margin: 0 auto; padding: 50px 50px 0; text-align: center; display: flex; flex-direction: column; gap: 20px; box-sizing: content-box; }
 .ftn-find p { margin: 0 0 14px; }
 .ftn-filter { max-width: 1340px; margin: 0 auto; padding: 50px; box-sizing: content-box; }
 @media (max-width: 1024px) {
@@ -185,10 +192,16 @@
 	.ft-native .ftn-category .ftn-hero__title { font-size: 20px; text-align: center; }
 	.ftn-hero__form { padding: 0; }
 	.ftn-hero__form { margin-top: -24px; }
+	.ftn-cat-engineered-hardwood .ftn-hero__form { margin-top: -28px; }
+	.ftn-cat-laminate .ftn-hero__form { margin-top: -33px; }
 	.ftn-find { padding: 20px; }
 }
 /* Per-category hero title size on phones, as set in each Elementor template */
 @media (max-width: 767px) {
 	.ft-native .ftn-category.ftn-cat-laminate .ftn-hero__title { font-size: 21px; }
 	.ft-native .ftn-category.ftn-cat-carpet .ftn-hero__title { font-size: 23px; }
+}
+/* Carpet product template: "You May Also Love" grid sits right under its heading on tablets. */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.ftn-product.ftn-cat-carpet .ftn-related { padding-top: 0; }
 }

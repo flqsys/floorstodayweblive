@@ -1,0 +1,28 @@
+/* Phone comfort fixes. Nothing here changes how a page looks; it only makes small links easier to tap
+ * and keeps wide tables from pushing the whole page sideways. */
+
+/* Wide tables in page text scroll inside their own box instead of making the page wider than the screen. */
+.ft-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-block-end: 15px; }
+.ft-table-scroll > table { margin-block-end: 0; } /* the box carries the table's usual 15px bottom space, so spacing stays the same */
+
+@media (max-width: 767px) {
+	/* Bigger invisible tap area (about 44px tall) around small links and buttons; the link itself looks the same. */
+	.ft-sh-footer-bottom-contact a,
+	.ft-ncta-warranty-btn,
+	.elementor-post__read-more {
+		position: relative !important;
+	}
+	.ft-sh-footer-bottom-contact a::after,
+	.ft-ncta-warranty-btn::after,
+	.elementor-post__read-more::after {
+		content: "";
+		position: absolute;
+		top: -12px;
+		right: -12px;
+		bottom: -12px;
+		left: -12px;
+	}
+	/* The footer phone and email sit 12px apart: split that space so their tap areas don't overlap. */
+	.ft-sh-footer-bottom-contact a:first-child::after { bottom: -6px; }
+	.ft-sh-footer-bottom-contact a:last-child::after { top: -6px; }
+}

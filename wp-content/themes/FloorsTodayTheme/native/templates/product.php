@@ -30,7 +30,7 @@ while (have_posts()) :
         <section class="ftn-top">
             <div class="ftn-top__main">
                 <h1 class="ftn-title"><?php the_title(); ?></h1>
-                <div class="ftn-content"><?php the_content(); ?></div>
+                <div class="ftn-content<?php echo get_post_meta(get_the_ID(), '_elementor_edit_mode', true) === 'builder' ? ' ftn-content--boxed' : ''; ?>"><?php the_content(); ?></div>
             </div>
             <div class="ftn-top__side">
                 <?php if (has_post_thumbnail()) : ?>
@@ -101,7 +101,8 @@ while (have_posts()) :
         <?php if (ftn_pp('ftn_pp_solutions_show')) : ?>
         <?php if (ftn_pp('ftn_pp_solutions_title') !== '' || ftn_pp('ftn_pp_solutions_text') !== '') : ?>
         <section class="ftn-solutions-head">
-            <?php if (ftn_pp('ftn_pp_solutions_title') !== '') : ?><h2 class="ftn-h2"><?php echo esc_html(ftn_pp('ftn_pp_solutions_title')); ?></h2><?php endif; ?>
+            <?php $sol_tag = ($term && $term->slug === 'vinyl') ? 'h3' : 'h2'; // the vinyl design used an h3 here ?>
+            <?php if (ftn_pp('ftn_pp_solutions_title') !== '') : ?><<?php echo $sol_tag; ?> class="ftn-h2"><?php echo esc_html(ftn_pp('ftn_pp_solutions_title')); ?></<?php echo $sol_tag; ?>><?php endif; ?>
             <?php if (ftn_pp('ftn_pp_solutions_text') !== '') : ?><p><?php echo esc_html(ftn_pp('ftn_pp_solutions_text')); ?></p><?php endif; ?>
         </section>
         <?php endif; ?>
