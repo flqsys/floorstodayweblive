@@ -176,3 +176,22 @@ function ft_native_part_fonts($part) {
     ];
     return $fonts[$part] ?? '';
 }
+
+/* Once Elementor is switched off: keep the site's global kit styles (headings, links, buttons) on every page, as before. */
+add_action('wp_enqueue_scripts', function () {
+    if (did_action('elementor/loaded')) {
+        return; // Elementor still loads its own kit
+    }
+    $file = FT_NATIVE_DIR . '/assets/layout/site-kit.css';
+    wp_enqueue_style('ft-site-kit', get_stylesheet_directory_uri() . '/native/assets/layout/site-kit.css', [], (string) filemtime($file));
+}, 5);
+add_filter('body_class', function ($classes) {
+    if (!did_action('elementor/loaded')) {
+        $classes[] = 'elementor-kit-' . (int) get_option('elementor_active_kit', 15);
+    }
+    return array_values(array_unique($classes));
+});
+
+/* WordPress 6.7+ "sizes=auto" on lazy images gives them a 3000x1500 placeholder size until they load, which stretches
+ * boxes that size themselves to their image. Elementor switched this off; keep it off. */
+add_filter('wp_img_tag_add_auto_sizes', '__return_false');
