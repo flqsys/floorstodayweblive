@@ -21,4 +21,20 @@ return array (
       ),
     ),
   ),
+  'newsletter' => 
+  array (
+    'page' => 8996,
+    'title' => 'Newsletter',
+    'fields' => 
+    array (
+      0 => 
+      array (
+        'name' => 'newsletter_5243661b_editor',
+        'type' => 'wysiwyg',
+        'element' => '5243661b',
+        'setting' => 'editor',
+        'label' => 'Text editor – [floors_newsletter_cta title_color="#000" subtitl…',
+      ),
+    ),
+  ),
 );

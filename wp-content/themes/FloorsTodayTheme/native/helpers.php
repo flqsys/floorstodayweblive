@@ -154,16 +154,13 @@ function ftn_dyn_html($field, $post_id, array $args = []) {
     return wp_kses_post(ftn_dyn_text($field, $post_id, $args));
 }
 
-/** Same, for text blocks: paragraphs, shortcodes and typography like the old text widget. */
+/** Same, for text blocks: the field's formatted value, then shortcodes and typography, exactly like the old text widget did. */
 function ftn_dyn_editor($field, $post_id, array $args = []) {
     $content = ftn_dyn_text($field, $post_id, $args);
     if ($content === '') {
         return '';
     }
-    if (strpos($content, '<p') === false && strpos($content, "\n") !== false) {
-        $content = wpautop($content);
-    }
-    return wp_kses_post(wptexturize(do_shortcode(shortcode_unautop($content))));
+    return wptexturize(do_shortcode(shortcode_unautop($content)));
 }
 
 /** Attachment id from an image field (whatever its return format). */
