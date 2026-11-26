@@ -253,8 +253,8 @@ function ftn_posts_cards($per_page, $size = 'medium_large', $read_more = '', $ra
         if ($read_more !== '') {
             echo '<a class="elementor-post__read-more" href="' . esc_url($url) . '" aria-label="' . esc_attr(sprintf(__('Read more about %s', 'elementor-pro'), $title)) . '" tabindex="-1">' . esc_html($read_more) . '</a>';
         }
-        echo '</div><div class="elementor-post__meta-data"><span class="elementor-post-date">' . esc_html(get_the_date('', $p)) . '</span>'
-            . '<span class="elementor-post-avatar">' . esc_html(get_comments_number_text(false, false, false, $p->ID)) . '</span></div>';
+        echo '</div><div class="elementor-post__meta-data"><span class="elementor-post-date"> ' . esc_html(get_the_date('', $p)) . ' </span> '
+            . '<span class="elementor-post-avatar"> ' . esc_html(get_comments_number_text(false, false, false, $p->ID)) . ' </span></div>';
         echo '</div></article>';
         $first = false;
     }
