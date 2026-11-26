@@ -188,6 +188,12 @@ add_action('wp_enqueue_scripts', function () {
 add_filter('body_class', function ($classes) {
     if (!did_action('elementor/loaded')) {
         $classes[] = 'elementor-kit-' . (int) get_option('elementor_active_kit', 15);
+        // Same classes Elementor gave pages that were built with it (the theme's full-width rules rely on them).
+        $classes[] = 'elementor-default';
+        if (is_singular() && get_post_meta(get_queried_object_id(), '_elementor_edit_mode', true) === 'builder') {
+            $classes[] = 'elementor-page';
+            $classes[] = 'elementor-page-' . get_queried_object_id();
+        }
     }
     return array_values(array_unique($classes));
 });
