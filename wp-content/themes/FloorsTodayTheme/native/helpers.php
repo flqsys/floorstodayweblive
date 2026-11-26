@@ -203,3 +203,17 @@ function ftn_dyn_bg_attr($url) {
         echo ' style="background-image:url(\'' . esc_url($url) . '\')"';
     }
 }
+
+/** FAQ rows from numbered fields: <prefix>_1_question / <prefix>_1_answer, <prefix>_2_question, ... Empty pairs are skipped. */
+function ftn_faq_numbered($post_id, $prefix, $max = 30) {
+    $items = [];
+    for ($n = 1; $n <= $max; $n++) {
+        $q = (string) ftn_field("{$prefix}_{$n}_question", $post_id);
+        $a = (string) ftn_field("{$prefix}_{$n}_answer", $post_id);
+        if (trim(wp_strip_all_tags($q)) === '' && trim(wp_strip_all_tags($a)) === '') {
+            continue;
+        }
+        $items[] = ['question' => $q, 'answer' => $a];
+    }
+    return $items;
+}

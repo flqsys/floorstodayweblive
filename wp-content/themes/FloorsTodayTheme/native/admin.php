@@ -274,7 +274,8 @@ function ftn_import_all($overwrite = false) {
         ftn_import_product_from_elementor($overwrite),
         ftn_import_categories_from_elementor($overwrite),
         ftn_import_text_pages_from_elementor($overwrite),
-        ftn_import_404_from_elementor($overwrite)
+        ftn_import_404_from_elementor($overwrite),
+        ftn_import_generated_fields_from_elementor($overwrite)
     );
 }
 
@@ -347,6 +348,27 @@ function ftn_import_404_from_elementor($overwrite = false) {
             ftn_import_set($field, $value, $overwrite, $log, 'ft_404_page', '404');
         }
         break; // one 404 page
+    }
+    return $log;
+}
+
+/** Page fields made from texts typed into a page's Elementor design: copy that wording in (see generated-fields.php). */
+function ftn_import_generated_fields_from_elementor($overwrite = false) {
+    $log = [];
+    if (!is_readable(FT_NATIVE_DIR . '/generated-fields.php')) {
+        return $log;
+    }
+    foreach ((array) include FT_NATIVE_DIR . '/generated-fields.php' as $page) {
+        $data = json_decode((string) get_post_meta((int) $page['page'], '_elementor_data', true), true);
+        if (!is_array($data)) {
+            continue;
+        }
+        $by_id = [];
+        ftn_elementor_walk($data, function ($el) use (&$by_id) { $by_id[$el['id'] ?? ''] = $el['settings'] ?? []; });
+        foreach ($page['fields'] as $f) {
+            $value = $by_id[$f['element']][$f['setting']] ?? '';
+            ftn_import_set($f['name'], is_string($value) ? trim($value) : '', $overwrite, $log, (int) $page['page'], $page['title']);
+        }
     }
     return $log;
 }

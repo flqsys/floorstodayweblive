@@ -172,3 +172,25 @@ add_action('acf/init', function () {
         ],
     ]);
 });
+
+/* Fields for texts that were typed straight into a page's old Elementor design (see generated-fields.php). */
+add_action('acf/init', function () {
+    if (!function_exists('acf_add_local_field_group') || !is_readable(FT_NATIVE_DIR . '/generated-fields.php')) {
+        return;
+    }
+    foreach ((array) include FT_NATIVE_DIR . '/generated-fields.php' as $slug => $page) {
+        $fields = [ftn_f_help('gen_help_' . $slug, 'More texts shown on this page. They were typed into the old page design; edit them here. Leave a field empty to take it off the page.')];
+        foreach ($page['fields'] as $f) {
+            $extra = $f['type'] === 'wysiwyg' ? ['tabs' => 'all', 'toolbar' => 'full', 'media_upload' => 0] : [];
+            $fields[] = ftn_f($f['type'], 'gen_' . $f['name'], $f['name'], $f['label'], 100, $extra);
+        }
+        acf_add_local_field_group([
+            'key' => 'group_ftn_gen_' . $slug,
+            'title' => 'Page – ' . $page['title'] . ' (more texts)',
+            'location' => [[['param' => 'page', 'operator' => '==', 'value' => (string) $page['page']]]],
+            'instruction_placement' => 'field',
+            'menu_order' => 50,
+            'fields' => $fields,
+        ]);
+    }
+});
