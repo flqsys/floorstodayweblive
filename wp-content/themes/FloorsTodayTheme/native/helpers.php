@@ -1,6 +1,7 @@
 <?php
 /**
- * Helpers for the native templates.
+ * Helpers for the native templates. Every text and image comes from a field (see fields.php):
+ * an empty field hides its piece of the page, nothing is written in the code.
  */
 
 if (!defined('ABSPATH')) {
@@ -9,42 +10,24 @@ if (!defined('ABSPATH')) {
 
 const FTN_PP_OPTIONS = 'ft_product_page';
 
-/** Shared product-page text from Our Products > Product Page Layout, falling back to the wording used on the site today. */
-function ftn_pp($name) {
-    $defaults = [
-        'ftn_pp_quote_text' => 'Wondering what your project will cost? Our team will measure your space and provide a free, no-obligation quote. You\'ll get accurate pricing, expert guidance, and no unexpected surprises along the way.',
-        'ftn_pp_natural_title' => 'Natural Colour Variation',
-        'ftn_pp_natural_text' => 'This species is photosensitive and may naturally darken or change color when exposed to sunlight over time.',
-        'ftn_pp_faq_title' => 'FAQ',
-        'ftn_pp_related_title' => 'You May Also Love',
-        'ftn_pp_related_text' => 'Love this look? Explore more flooring options with complementary colours, textures, and designs.',
-        'ftn_pp_related_count' => 6,
-        'ftn_pp_solutions_title' => 'Flooring Solutions for Every Room',
-        'ftn_pp_solutions_text' => 'Discover flooring options that enhance the look and feel of your space. From the timeless elegance of hardwood to the waterproof durability of vinyl and the comfort of carpet, we have the perfect solution for every home.',
-    ];
-    $value = function_exists('get_field') ? get_field($name, FTN_PP_OPTIONS) : null;
-    if ($value === null || $value === '' || $value === false) {
-        return $defaults[$name] ?? '';
+/** A field value, or '' when it is empty. */
+function ftn_field($name, $where) {
+    if (!function_exists('get_field') || !$where) {
+        return '';
     }
-    return $value;
+    $value = get_field($name, $where);
+    return ($value === null || $value === false) ? '' : $value;
 }
 
-/** Category cards for "Flooring Solutions for Every Room". */
+/** Shared product-page field (Our Products > Product Page Layout). */
+function ftn_pp($name) {
+    return ftn_field($name, FTN_PP_OPTIONS);
+}
+
+/** Category cards for "Flooring Solutions". */
 function ftn_pp_cards() {
-    $cards = function_exists('get_field') ? get_field('ftn_pp_cards', FTN_PP_OPTIONS) : null;
-    if (is_array($cards) && $cards) {
-        return $cards;
-    }
-    $defaults = [
-        ['SOLID HARDWOOD', 'Premium hardwood flooring with timeless beauty and durability.', 'Shop Now', '/categories/solid-hardwood/', 1147],
-        ['ENGINEERED HARDWOOD', 'Real hardwood flooring with enhanced stability and performance.', 'View Collection', '/categories/engineered-hardwood/', 1146],
-        ['LAMINATE FLOOR', 'Affordable flooring offering style, durability, and easy maintenance.', 'Shop Now', '/categories/laminate/', 1289],
-        ['VINYL FLOOR', 'Waterproof flooring delivering durability and modern style.', 'Shop Vinyl', '/categories/vinyl/', 1286],
-        ['CARPET FLOOR', 'Soft carpet flooring providing warmth, comfort, and elegance.', 'View Styles', '/categories/carpet/', 1149],
-    ];
-    return array_map(function ($c) {
-        return ['title' => $c[0], 'text' => $c[1], 'button' => $c[2], 'link' => $c[3], 'image' => $c[4]];
-    }, $defaults);
+    $cards = ftn_pp('ftn_pp_cards');
+    return is_array($cards) ? $cards : [];
 }
 
 /** The product's category (taxonomy "categories") that drives its page section. */
@@ -54,58 +37,21 @@ function ftn_product_term($post_id) {
         return null;
     }
     foreach ($terms as $term) {
-        if (function_exists('get_field') && get_field('ftn_pp_intro_title', $term)) {
+        if (ftn_field('ftn_pp_intro_title', $term) !== '') {
             return $term;
         }
     }
     return $terms[0];
 }
 
-/** Category-level product page fields, falling back to the wording used on the site today. */
+/** Per-category field: the category page, and this category's part of the product pages. */
 function ftn_term_field($term, $name) {
-    $value = ($term && function_exists('get_field')) ? get_field($name, $term) : null;
-    if ($value !== null && $value !== '' && $value !== false) {
-        return $value;
-    }
-    $slug = $term ? $term->slug : '';
-    $defaults = [
-        'engineered-hardwood' => ['Real Wood Beauty, Built for Modern Living', 'Enjoy the natural beauty of real wood with enhanced stability and versatility. Engineered hardwood combines timeless style with performance designed for today’s homes.', 8550, false],
-        'vinyl' => ['Versatile Style. Everyday Performance.', 'Bring together beautiful design and practical performance with vinyl flooring. Durable, easy to maintain, and available in a wide range of looks for virtually any space.', 8623, false],
-        'carpet' => ['Carpet Details & Features', 'Review the product details, specifications, and key benefits that help you choose the right carpet for your home, lifestyle, and space.', 8560, false],
-        'solid-hardwood' => ['Natural Beauty That Lasts for Generations', 'Experience the authentic character and timeless appeal of solid hardwood. Crafted from real wood, it brings lasting beauty, warmth, and value to your home.', 8644, true],
-        'laminate' => ['Beautiful Style Made for Real Life', 'Get the look you love with flooring designed for everyday living. Laminate combines modern style, durability, easy maintenance, and exceptional value.', 8591, false],
-    ];
-    $d = $defaults[$slug] ?? ['', '', 0, false];
-    $map = ['ftn_pp_intro_title' => 0, 'ftn_pp_intro_text' => 1, 'ftn_pp_intro_image' => 2, 'ftn_pp_natural_note' => 3];
-    return $d[$map[$name]] ?? '';
+    return ftn_field($name, $term);
 }
 
-const FTN_CAT_ARROW_IMAGE = 1274; // red/gold down-arrow used in the category hero
-
-/** Category page fields, falling back to the wording/images used on the site today. */
-function ftn_cat_field($term, $name) {
-    $value = ($term && function_exists('get_field')) ? get_field($name, $term) : null;
-    if ($name === 'ftn_cat_newsletter') {
-        // Stored as '0' or '1'; empty (never saved) means the site's current setting.
-        $raw = ($term && function_exists('get_field')) ? get_field($name, $term, false) : null;
-        if ($raw !== null && $raw !== '' && $raw !== false) {
-            return (bool) $raw;
-        }
-        return ($term ? $term->slug : '') !== 'vinyl';
-    }
-    if ($value !== null && $value !== '' && $value !== false) {
-        return $value;
-    }
-    $defaults = [
-        'solid-hardwood' => [1269, 'Find the Perfect Solid Hardwood Flooring', 'Discover timeless solid hardwood flooring crafted from genuine wood for unmatched beauty and long-lasting value. Choose from a wide selection of species, colors, widths, and finishes to complement any home. Use the filters below to find the perfect hardwood floor backed by professional installation and our 3-Year Limited Warranty.'],
-        'engineered-hardwood' => [1310, 'Find the Perfect Engineered Hardwood Flooring', 'Enjoy the authentic beauty of real wood with the added stability of engineered hardwood flooring. Designed for today\'s homes, engineered hardwood offers exceptional durability and versatility for every room. Browse our collection below and filter by style, color, species, width, finish, and price.'],
-        'laminate' => [1296, 'Stylish & Durable Laminate Flooring', 'Upgrade your home with affordable laminate flooring that delivers the realistic appearance of hardwood while providing outstanding durability and easy maintenance. Browse waterproof and scratch-resistant options using the filters below to find the perfect match for your lifestyle and budget.'],
-        'vinyl' => [1302, 'Shop Waterproof Luxury Vinyl Flooring', 'Find premium luxury vinyl flooring designed to withstand busy households, pets, and everyday life. Available in realistic wood and stone looks, our waterproof vinyl combines comfort, durability, and easy maintenance. Filter by color, thickness, wear layer, brand, and price to discover your ideal floor.'],
-        'carpet' => [1307, 'Find the Perfect Carpet Flooring', 'Create a warm and inviting space with our collection of premium carpet flooring. From soft plush textures to durable family-friendly options, you\'ll find styles perfect for bedrooms, living rooms, stairs, and more. Use the filters below to compare colors, textures, brands, and prices for your next project.'],
-    ];
-    $d = $defaults[$term ? $term->slug : ''] ?? [0, '', ''];
-    $map = ['ftn_cat_hero_image' => 0, 'ftn_cat_find_title' => 1, 'ftn_cat_find_text' => 2];
-    return $d[$map[$name] ?? -1] ?? '';
+/** Image tag for an image field, with the alt text from the Media Library. */
+function ftn_image($id, $size = 'full', $attr = []) {
+    return $id ? wp_get_attachment_image((int) $id, $size, false, $attr) : '';
 }
 
 /** One "You may also love" card. */
@@ -131,7 +77,7 @@ function ftn_related_query($term_id, $page, $per_page) {
     return new WP_Query([
         'post_type' => 'our-products',
         'post_status' => 'publish',
-        'posts_per_page' => $per_page,
+        'posts_per_page' => max(1, (int) $per_page),
         'paged' => max(1, (int) $page),
         'tax_query' => [['taxonomy' => 'categories', 'field' => 'term_id', 'terms' => (int) $term_id]],
         'no_found_rows' => false,

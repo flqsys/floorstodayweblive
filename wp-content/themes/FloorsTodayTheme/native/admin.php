@@ -25,8 +25,16 @@ function ftn_admin_page() {
                     $on[$part] = 1;
                 }
             }
+            $before = (array) get_option(FT_NATIVE_OPTION, []);
             update_option(FT_NATIVE_OPTION, $on, true);
             $notice = 'Saved.';
+            if (array_diff_key($on, $before)) {
+                // A part was just switched on: fill any empty fields from Elementor so the page is complete.
+                $log = array_merge(ftn_import_product_from_elementor(false), ftn_import_categories_from_elementor(false));
+                if ($log) {
+                    $notice .= ' Empty fields were filled from Elementor: ' . implode('; ', $log) . '.';
+                }
+            }
         } elseif ($_POST['ftn_action'] === 'import') {
             $log = array_merge(ftn_import_product_from_elementor(!empty($_POST['ftn_overwrite'])), ftn_import_categories_from_elementor(!empty($_POST['ftn_overwrite'])));
             $notice = 'Copied from Elementor: ' . ($log ? implode('; ', $log) : 'nothing to copy (fields already filled)') . '.';
@@ -63,8 +71,9 @@ function ftn_admin_page() {
 
         <hr>
         <h2>Copy texts from Elementor</h2>
-        <p>Fills <strong>Our Products &gt; Product Page Layout</strong> and each category's "Product page" fields with the texts and images
-            from the Elementor product templates. Fields that already have a value are kept unless you tick the box.</p>
+        <p>Fills <strong>Our Products &gt; Product Page Layout</strong> and each category's "Category page" and "Product pages" fields with the texts,
+            images and show/hide settings from the Elementor templates. This also runs by itself the first time a part is switched on.
+            Fields that already have a value are kept unless you tick the box.</p>
         <form method="post">
             <?php wp_nonce_field('ftn_native_pages'); ?>
             <label><input type="checkbox" name="ftn_overwrite" value="1"> Overwrite fields that already have a value</label>
@@ -127,11 +136,7 @@ function ftn_import_product_from_elementor($overwrite = false) {
 
         $acf_term = 'categories_' . $term->term_id;
         foreach (['ftn_pp_intro_title' => $intro_title, 'ftn_pp_intro_text' => $intro_text, 'ftn_pp_intro_image' => $image_id ?: '', 'ftn_pp_natural_note' => $has_alert ? 1 : 0] as $field => $value) {
-            if ($value === '' || ($field !== 'ftn_pp_natural_note' && !$overwrite && get_field($field, $acf_term, false))) {
-                continue;
-            }
-            update_field($field, $value, $acf_term);
-            $log[] = $term->name . ': ' . $field;
+            ftn_import_set($field, $value, $overwrite, $log, $acf_term, $term->name);
         }
         if ($has_alert) {
             ftn_import_set('ftn_pp_natural_title', trim((string) ($alert['alert_title'] ?? '')), $overwrite, $log);
@@ -141,12 +146,25 @@ function ftn_import_product_from_elementor($overwrite = false) {
         // Shared blocks: take them once, from the first template.
         if (!$shared_done) {
             $shared_done = true;
-            $quote = $related_title = $related_text = $sol_title = $sol_text = $faq_title = '';
+            $quote = $related_title = $related_text = $sol_title = $sol_text = $faq_title = $specs_title = $more_label = '';
+            $related_count = 0;
+            $has_grid = $has_form = $has_news = false;
             $cards = [];
             $headings = [];
-            ftn_elementor_walk($data, function ($el) use (&$quote, &$cards, &$headings, &$faq_title) {
+            ftn_elementor_walk($data, function ($el) use (&$quote, &$cards, &$headings, &$faq_title, &$specs_title, &$more_label, &$related_count, &$has_grid, &$has_form, &$has_news) {
                 $w = $el['widgetType'] ?? '';
                 $s = $el['settings'] ?? [];
+                if ($w === 'shortcode') {
+                    $code = (string) ($s['shortcode'] ?? '');
+                    if (preg_match('#\[product_specifications[^\]]*title="([^"]*)"#', $code, $m)) $specs_title = trim($m[1]);
+                    if (strpos($code, 'floors_booking_form_light') !== false) $has_form = true;
+                    if (strpos($code, 'floors_newsletter_cta') !== false) $has_news = true;
+                }
+                if ($w === 'loop-grid') {
+                    $has_grid = true;
+                    $more_label = trim((string) ($s['text'] ?? ''));
+                    $related_count = (int) ($s['posts_per_page'] ?? 0) ?: 6; // 6 = Elementor's own default for this grid
+                }
                 if ($w === 'icon-box' && $quote === '') $quote = trim((string) ($s['description_text'] ?? ''));
                 if ($w === 'ft_acf_faq_toggle' && $faq_title === '') $faq_title = trim((string) ($s['main_title'] ?? ''));
                 if ($w === 'call-to-action') {
@@ -160,11 +178,18 @@ function ftn_import_product_from_elementor($overwrite = false) {
                 if ($h[0] === 'heading' && stripos($h[1], 'flooring solutions') !== false) { $sol_title = $h[1]; $sol_text = $headings[$i + 1][1] ?? ''; }
             }
             ftn_import_set('ftn_pp_quote_text', $quote, $overwrite, $log);
+            ftn_import_set('ftn_pp_specs_title', $specs_title, $overwrite, $log);
+            ftn_import_set('ftn_pp_form_show', $has_form ? 1 : 0, $overwrite, $log);
             ftn_import_set('ftn_pp_faq_title', $faq_title, $overwrite, $log);
+            ftn_import_set('ftn_pp_related_show', $has_grid ? 1 : 0, $overwrite, $log);
+            ftn_import_set('ftn_pp_related_count', $related_count ?: '', $overwrite, $log);
             ftn_import_set('ftn_pp_related_title', $related_title, $overwrite, $log);
             ftn_import_set('ftn_pp_related_text', $related_text, $overwrite, $log);
+            ftn_import_set('ftn_pp_more_label', $more_label, $overwrite, $log);
+            ftn_import_set('ftn_pp_solutions_show', $cards ? 1 : 0, $overwrite, $log);
             ftn_import_set('ftn_pp_solutions_title', $sol_title, $overwrite, $log);
             ftn_import_set('ftn_pp_solutions_text', $sol_text, $overwrite, $log);
+            ftn_import_set('ftn_pp_newsletter_show', $has_news ? 1 : 0, $overwrite, $log);
             if ($cards && ($overwrite || !get_field('ftn_pp_cards', FTN_PP_OPTIONS))) {
                 update_field('ftn_pp_cards', $cards, FTN_PP_OPTIONS);
                 $log[] = count($cards) . ' category cards';
@@ -200,29 +225,45 @@ function ftn_import_categories_from_elementor($overwrite = false) {
             if (($el['widgetType'] ?? '') === 'heading' && $find_title === '') $find_title = trim((string) ($el['settings']['title'] ?? ''));
             if (($el['widgetType'] ?? '') === 'text-editor' && $find_text === '') $find_text = trim(wp_strip_all_tags((string) ($el['settings']['editor'] ?? '')));
         });
+        $explore = $arrow = '';
+        $has_form = false;
+        ftn_elementor_walk([$data[0]], function ($el) use (&$explore, &$arrow, &$has_form, $term) {
+            $w = $el['widgetType'] ?? '';
+            $s = $el['settings'] ?? [];
+            if ($w === 'hotspot' && !$arrow) $arrow = (int) ($s['image']['id'] ?? 0);
+            if ($w === 'shortcode' && strpos((string) ($s['shortcode'] ?? ''), 'floors_booking_form_light') !== false) $has_form = true;
+            // "Explore Our <category> Collection": Elementor builds it from the category name plus text before/after.
+            $tag = (string) ($s['__dynamic__']['title'] ?? '');
+            if ($w === 'heading' && $explore === '' && strpos($tag, 'archive-title') !== false && preg_match('#settings="([^"]*)"#', $tag, $m)) {
+                $opt = json_decode(urldecode($m[1]), true) ?: [];
+                $explore = trim(preg_replace('/\s+/', ' ', ($opt['before'] ?? '') . $term->name . ($opt['after'] ?? '')));
+            }
+        });
         $values = [
             'ftn_cat_hero_image' => (int) ($data[0]['settings']['background_image']['id'] ?? 0) ?: '',
+            'ftn_cat_arrow_image' => $arrow ?: '',
+            'ftn_cat_explore_title' => $explore,
+            'ftn_cat_form_show' => $has_form ? 1 : 0,
             'ftn_cat_find_title' => $find_title,
             'ftn_cat_find_text' => $find_text,
             'ftn_cat_newsletter' => strpos(wp_json_encode($data), 'floors_newsletter_cta') !== false ? 1 : 0,
         ];
-        $acf_term = 'categories_' . $term->term_id;
         foreach ($values as $field => $value) {
-            $current = get_field($field, $acf_term, false);
-            if ($value === '' || (!$overwrite && $current !== null && $current !== '' && $current !== false)) {
-                continue;
-            }
-            update_field($field, $value, $acf_term);
-            $log[] = $term->name . ': ' . $field;
+            ftn_import_set($field, $value, $overwrite, $log, 'categories_' . $term->term_id, $term->name);
         }
     }
     return $log;
 }
 
-function ftn_import_set($field, $value, $overwrite, array &$log) {
-    if ($value === '' || (!$overwrite && get_field($field, FTN_PP_OPTIONS, false))) {
+/** Fill one field from Elementor. A field already saved (even as Hide / 0) is kept unless $overwrite. */
+function ftn_import_set($field, $value, $overwrite, array &$log, $where = FTN_PP_OPTIONS, $label = '') {
+    if ($value === '' || $value === null) {
         return;
     }
-    update_field($field, $value, FTN_PP_OPTIONS);
-    $log[] = $field;
+    $current = get_field($field, $where, false);
+    if (!$overwrite && $current !== null && $current !== '' && $current !== false && $current !== []) {
+        return;
+    }
+    update_field($field, $value, $where);
+    $log[] = ($label !== '' ? $label . ': ' : '') . $field;
 }

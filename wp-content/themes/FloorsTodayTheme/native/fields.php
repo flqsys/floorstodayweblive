@@ -1,12 +1,34 @@
 <?php
 /**
- * Editable content for the native templates (ACF fields, registered in code so they are the same on every site).
- *  - Our Products > Product Page Layout: texts and cards shared by every product page.
- *  - Each product category (Our Products > Categories): its own intro heading, intro text and side image.
+ * Editable content for the native templates. Every text, image and button label on these pages
+ * comes from these fields; the theme only holds the layout. Registered in code so every site has the same fields.
+ *  - Our Products > Product Page Layout: everything shared by all product pages.
+ *  - Each category (Our Products > Categories): its category page, and its part of the product pages.
  */
 
 if (!defined('ABSPATH')) {
     exit;
+}
+
+/** Field helpers in the same style as the site's other page field groups. */
+function ftn_f_tab($key, $label) {
+    return ['key' => 'field_ftn_' . $key, 'label' => $label, 'type' => 'tab', 'placement' => 'top'];
+}
+function ftn_f($type, $key, $name, $label, $width = 100, $extra = []) {
+    $field = ['key' => 'field_ftn_' . $key, 'label' => $label, 'name' => $name, 'type' => $type, 'wrapper' => ['width' => (string) $width, 'class' => '', 'id' => '']];
+    if ($type === 'textarea') {
+        $field += ['rows' => 3, 'new_lines' => ''];
+    }
+    if ($type === 'image') {
+        $field += ['return_format' => 'id', 'preview_size' => 'medium', 'library' => 'all'];
+    }
+    if ($type === 'true_false') {
+        $field += ['ui' => 1, 'ui_on_text' => 'Show', 'ui_off_text' => 'Hide'];
+    }
+    return array_merge($field, $extra);
+}
+function ftn_f_help($key, $text) {
+    return ['key' => 'field_ftn_' . $key, 'label' => 'How to use these fields', 'name' => '', 'type' => 'message', 'message' => $text, 'new_lines' => 'wpautop', 'esc_html' => 0];
 }
 
 add_action('acf/init', function () {
@@ -23,54 +45,89 @@ add_action('acf/init', function () {
             'capability' => 'edit_posts',
             'post_id' => 'ft_product_page',
             'autoload' => false,
+            'update_button' => 'Save changes',
+            'updated_message' => 'Product page layout saved.',
         ]);
     }
 
     acf_add_local_field_group([
         'key' => 'group_ftn_product_page',
-        'title' => 'Product page (shared by all products)',
+        'title' => 'Product Pages – shared by every product',
         'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'ft-product-page']]],
+        'instruction_placement' => 'field',
         'fields' => [
-            ['key' => 'field_ftn_pp_tab_top', 'label' => 'Top of the page', 'type' => 'tab'],
-            ['key' => 'field_ftn_pp_quote', 'label' => 'Quote box text (under the product photo)', 'name' => 'ftn_pp_quote_text', 'type' => 'textarea', 'rows' => 3, 'new_lines' => ''],
-            ['key' => 'field_ftn_pp_natural_title', 'label' => 'Natural colour variation note: title', 'name' => 'ftn_pp_natural_title', 'type' => 'text', 'instructions' => 'Shown on products whose "Natural colour variation" field is Yes, in categories that have the note switched on.'],
-            ['key' => 'field_ftn_pp_natural_text', 'label' => 'Natural colour variation note: text', 'name' => 'ftn_pp_natural_text', 'type' => 'textarea', 'rows' => 2, 'new_lines' => ''],
-            ['key' => 'field_ftn_pp_tab_faq', 'label' => 'FAQ', 'type' => 'tab'],
-            ['key' => 'field_ftn_pp_faq_title', 'label' => 'FAQ heading', 'name' => 'ftn_pp_faq_title', 'type' => 'text', 'instructions' => 'The questions come from each product\'s "FAQs Tabs" field.'],
-            ['key' => 'field_ftn_pp_tab_related', 'label' => 'You may also love', 'type' => 'tab'],
-            ['key' => 'field_ftn_pp_related_title', 'label' => 'Heading', 'name' => 'ftn_pp_related_title', 'type' => 'text'],
-            ['key' => 'field_ftn_pp_related_text', 'label' => 'Text', 'name' => 'ftn_pp_related_text', 'type' => 'textarea', 'rows' => 2, 'new_lines' => ''],
-            ['key' => 'field_ftn_pp_related_count', 'label' => 'Products shown before "Load More"', 'name' => 'ftn_pp_related_count', 'type' => 'number', 'default_value' => 6, 'min' => 3, 'max' => 24],
-            ['key' => 'field_ftn_pp_tab_solutions', 'label' => 'Flooring solutions', 'type' => 'tab'],
-            ['key' => 'field_ftn_pp_solutions_title', 'label' => 'Heading', 'name' => 'ftn_pp_solutions_title', 'type' => 'text'],
-            ['key' => 'field_ftn_pp_solutions_text', 'label' => 'Text', 'name' => 'ftn_pp_solutions_text', 'type' => 'textarea', 'rows' => 3, 'new_lines' => ''],
-            [
-                'key' => 'field_ftn_pp_cards', 'label' => 'Category cards', 'name' => 'ftn_pp_cards', 'type' => 'repeater',
-                'layout' => 'block', 'button_label' => 'Add card',
+            ftn_f_help('pp_help', 'These fields fill <strong>every product page</strong>, in all 5 categories. Each tab is one part of the page, from top to bottom.<br>'
+                . 'The intro heading, text and image that change per category are on each category\'s edit screen (<em>Our Products &gt; Categories</em>). '
+                . 'The product\'s own title, description, photo, specifications, key features and FAQs are on the product itself.<br>'
+                . 'Leave a field empty, or switch a part to Hide, to take it off the page.'),
+
+            ftn_f_tab('pp_tab_top', 'Top of the page'),
+            ftn_f('textarea', 'pp_quote', 'ftn_pp_quote_text', 'Quote Box – Text', 100, ['instructions' => 'Shown under the product photo, next to the question-mark icon.']),
+            ftn_f('text', 'pp_natural_title', 'ftn_pp_natural_title', 'Natural Colour Note – Title', 50, ['instructions' => 'Shown on products whose "Natural colour variation" is Yes, in categories that have the note switched on.']),
+            ftn_f('textarea', 'pp_natural_text', 'ftn_pp_natural_text', 'Natural Colour Note – Text', 50),
+
+            ftn_f_tab('pp_tab_specs', 'Specifications'),
+            ftn_f('text', 'pp_specs_title', 'ftn_pp_specs_title', 'Specifications – Heading', 50, ['instructions' => 'The rows come from each product\'s Product Information fields.']),
+
+            ftn_f_tab('pp_tab_features', 'Key Features & Booking Form'),
+            ftn_f('true_false', 'pp_form_show', 'ftn_pp_form_show', 'Booking Form – Show next to the key features', 50, ['instructions' => 'The heading and text on the left are each product\'s "SEO Title" and "Key Features" fields.']),
+
+            ftn_f_tab('pp_tab_faq', 'FAQ'),
+            ftn_f('text', 'pp_faq_title', 'ftn_pp_faq_title', 'FAQ – Heading', 50, ['instructions' => 'The questions come from each product\'s "FAQs Tabs" field. Products without questions show no FAQ.']),
+
+            ftn_f_tab('pp_tab_related', 'You May Also Love'),
+            ftn_f('true_false', 'pp_related_show', 'ftn_pp_related_show', 'You May Also Love – Show this part', 50),
+            ftn_f('number', 'pp_related_count', 'ftn_pp_related_count', 'You May Also Love – Products shown first', 50, ['min' => 3, 'max' => 24, 'instructions' => 'Products from the same category. More load in when the button is clicked.']),
+            ftn_f('text', 'pp_related_title', 'ftn_pp_related_title', 'You May Also Love – Heading', 50),
+            ftn_f('text', 'pp_more_label', 'ftn_pp_more_label', 'You May Also Love – Button label', 50),
+            ftn_f('textarea', 'pp_related_text', 'ftn_pp_related_text', 'You May Also Love – Text', 100),
+
+            ftn_f_tab('pp_tab_solutions', 'Flooring Solutions'),
+            ftn_f('true_false', 'pp_solutions_show', 'ftn_pp_solutions_show', 'Flooring Solutions – Show this part', 50),
+            ftn_f('text', 'pp_solutions_title', 'ftn_pp_solutions_title', 'Flooring Solutions – Heading', 50),
+            ftn_f('textarea', 'pp_solutions_text', 'ftn_pp_solutions_text', 'Flooring Solutions – Text', 100),
+            ftn_f('repeater', 'pp_cards', 'ftn_pp_cards', 'Flooring Solutions – Category cards', 100, [
+                'layout' => 'block', 'button_label' => 'Add card', 'collapsed' => 'field_ftn_pp_card_title',
+                'instructions' => 'One card per category, shown side by side. Drag to change the order.',
                 'sub_fields' => [
-                    ['key' => 'field_ftn_pp_card_title', 'label' => 'Title', 'name' => 'title', 'type' => 'text'],
-                    ['key' => 'field_ftn_pp_card_text', 'label' => 'Text', 'name' => 'text', 'type' => 'textarea', 'rows' => 2, 'new_lines' => ''],
-                    ['key' => 'field_ftn_pp_card_button', 'label' => 'Button label', 'name' => 'button', 'type' => 'text'],
-                    ['key' => 'field_ftn_pp_card_link', 'label' => 'Link', 'name' => 'link', 'type' => 'text', 'instructions' => 'For example /categories/vinyl/'],
-                    ['key' => 'field_ftn_pp_card_image', 'label' => 'Image', 'name' => 'image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium'],
+                    ftn_f('text', 'pp_card_title', 'title', 'Title', 50),
+                    ftn_f('text', 'pp_card_button', 'button', 'Button label', 25),
+                    ftn_f('text', 'pp_card_link', 'link', 'Link', 25, ['placeholder' => '/categories/vinyl/']),
+                    ftn_f('textarea', 'pp_card_text', 'text', 'Text', 50, ['rows' => 2]),
+                    ftn_f('image', 'pp_card_image', 'image', 'Image', 50),
                 ],
-            ],
+            ]),
+
+            ftn_f_tab('pp_tab_newsletter', 'Newsletter'),
+            ftn_f('true_false', 'pp_newsletter_show', 'ftn_pp_newsletter_show', 'Newsletter – Show the band at the bottom', 50, ['instructions' => 'The newsletter text and form are managed in the newsletter settings.']),
         ],
     ]);
 
     acf_add_local_field_group([
         'key' => 'group_ftn_category_product_page',
-        'title' => 'Product page section for this category',
+        'title' => 'Category Page & Product Pages – this category',
         'location' => [[['param' => 'taxonomy', 'operator' => '==', 'value' => 'categories']]],
+        'instruction_placement' => 'field',
+        'menu_order' => 10,
         'fields' => [
-            ['key' => 'field_ftn_cat_intro_title', 'label' => 'Product page: intro heading', 'name' => 'ftn_pp_intro_title', 'type' => 'text', 'instructions' => 'Shown on every product in this category, above the specifications.'],
-            ['key' => 'field_ftn_cat_intro_text', 'label' => 'Product page: intro text', 'name' => 'ftn_pp_intro_text', 'type' => 'textarea', 'rows' => 3, 'new_lines' => ''],
-            ['key' => 'field_ftn_cat_intro_image', 'label' => 'Product page: image next to the specifications', 'name' => 'ftn_pp_intro_image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium'],
-            ['key' => 'field_ftn_cat_natural', 'label' => 'Product page: show the natural colour variation note', 'name' => 'ftn_pp_natural_note', 'type' => 'true_false', 'ui' => 1, 'instructions' => 'Only on products whose "Natural colour variation" field is Yes.'],
-            ['key' => 'field_ftn_cat_hero_image', 'label' => 'Category page: background image at the top', 'name' => 'ftn_cat_hero_image', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'instructions' => 'The big title is the "Category title" field; the text under it is this category\'s Description.'],
-            ['key' => 'field_ftn_cat_find_title', 'label' => 'Category page: heading above the product filter', 'name' => 'ftn_cat_find_title', 'type' => 'text'],
-            ['key' => 'field_ftn_cat_find_text', 'label' => 'Category page: text above the product filter', 'name' => 'ftn_cat_find_text', 'type' => 'textarea', 'rows' => 3, 'new_lines' => ''],
-            ['key' => 'field_ftn_cat_newsletter', 'label' => 'Category page: show the newsletter band', 'name' => 'ftn_cat_newsletter', 'type' => 'true_false', 'ui' => 1, 'default_value' => 1],
+            ftn_f_help('cat_help', '<strong>Category page</strong>: the page that lists this category\'s products. Its big title is the "Category Title" field above, and the text under it is this category\'s Description.<br>'
+                . '<strong>Product pages</strong>: the part of every product page in this category that changes per category. Everything shared by all products is under <em>Our Products &gt; Product Page Layout</em>.<br>'
+                . 'Leave a field empty, or switch a part to Hide, to take it off the page.'),
+
+            ftn_f_tab('cat_tab_page', 'Category page'),
+            ftn_f('image', 'cat_hero_image', 'ftn_cat_hero_image', 'Top – Background image', 50),
+            ftn_f('image', 'cat_arrow_image', 'ftn_cat_arrow_image', 'Top – Arrow image', 50, ['instructions' => 'Clicking it scrolls down to the products. Its alt text is the one set in the Media Library.']),
+            ftn_f('text', 'cat_explore_title', 'ftn_cat_explore_title', 'Top – Heading above the arrow', 50, ['placeholder' => 'Explore Our Vinyl Collection']),
+            ftn_f('true_false', 'cat_form_show', 'ftn_cat_form_show', 'Top – Show the booking form', 50),
+            ftn_f('text', 'cat_find_title', 'ftn_cat_find_title', 'Above the Products – Heading', 100),
+            ftn_f('textarea', 'cat_find_text', 'ftn_cat_find_text', 'Above the Products – Text', 100),
+            ftn_f('true_false', 'cat_newsletter', 'ftn_cat_newsletter', 'Newsletter – Show the band at the bottom', 50),
+
+            ftn_f_tab('cat_tab_product', 'Product pages'),
+            ftn_f('text', 'cat_intro_title', 'ftn_pp_intro_title', 'Intro – Heading', 100, ['instructions' => 'Shown on every product in this category, above the specifications.']),
+            ftn_f('textarea', 'cat_intro_text', 'ftn_pp_intro_text', 'Intro – Text', 100),
+            ftn_f('image', 'cat_intro_image', 'ftn_pp_intro_image', 'Specifications – Image next to the list', 50),
+            ftn_f('true_false', 'cat_natural', 'ftn_pp_natural_note', 'Natural Colour Note – Show on this category\'s products', 50, ['instructions' => 'Only on products whose "Natural colour variation" is Yes. The note\'s wording is in Product Page Layout.']),
         ],
     ]);
 });
