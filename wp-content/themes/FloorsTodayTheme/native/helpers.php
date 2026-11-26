@@ -72,16 +72,27 @@ function ftn_product_card($post_id) {
     return ob_get_clean();
 }
 
-/** Products for the "You may also love" grid: same category, newest first. */
-function ftn_related_query($term_id, $page, $per_page) {
-    return new WP_Query([
+/** Categories whose "You may also love" grid shows products in random order (as their Elementor template did). */
+function ftn_related_random_terms() {
+    return ['carpet'];
+}
+
+/** Products for the "You may also love" grid: same category, newest first (random for some categories).
+ * Random order uses a seed kept for the whole page view, so "Load More" never repeats a product. */
+function ftn_related_query($term_id, $page, $per_page, $seed = 0) {
+    $args = [
         'post_type' => 'our-products',
         'post_status' => 'publish',
         'posts_per_page' => max(1, (int) $per_page),
         'paged' => max(1, (int) $page),
         'tax_query' => [['taxonomy' => 'categories', 'field' => 'term_id', 'terms' => (int) $term_id]],
         'no_found_rows' => false,
-    ]);
+    ];
+    $term = get_term((int) $term_id, 'categories');
+    if ($term && !is_wp_error($term) && in_array($term->slug, ftn_related_random_terms(), true)) {
+        $args['orderby'] = 'RAND(' . max(1, (int) $seed) . ')';
+    }
+    return new WP_Query($args);
 }
 
 /* "Load More" on the product page grid. Public, read-only. */
@@ -94,7 +105,7 @@ function ftn_ajax_related() {
     if (!$term || $page < 2 || $page > 5) { // the old grid stopped after 5 pages
         wp_send_json_success(['html' => '', 'more' => false]);
     }
-    $q = ftn_related_query($term, $page, $per);
+    $q = ftn_related_query($term, $page, $per, absint($_GET['seed'] ?? 0));
     $html = '';
     foreach ($q->posts as $p) {
         $html .= ftn_product_card($p->ID);
@@ -243,7 +254,7 @@ function ftn_posts_cards($per_page, $size = 'medium_large', $read_more = '', $ra
             echo '<a class="elementor-post__read-more" href="' . esc_url($url) . '" aria-label="' . esc_attr(sprintf(__('Read more about %s', 'elementor-pro'), $title)) . '" tabindex="-1">' . esc_html($read_more) . '</a>';
         }
         echo '</div><div class="elementor-post__meta-data"><span class="elementor-post-date">' . esc_html(get_the_date('', $p)) . '</span>'
-            . '<span class="elementor-post-avatar">' . esc_html(get_comments_number_text('', '', '', $p->ID)) . '</span></div>';
+            . '<span class="elementor-post-avatar">' . esc_html(get_comments_number_text(false, false, false, $p->ID)) . '</span></div>';
         echo '</div></article>';
         $first = false;
     }

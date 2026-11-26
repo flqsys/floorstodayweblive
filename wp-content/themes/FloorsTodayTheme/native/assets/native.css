@@ -205,3 +205,7 @@
 @media (min-width: 768px) and (max-width: 1024px) {
 	.ftn-product.ftn-cat-carpet .ftn-related { padding-top: 0; }
 }
+/* Product filter cards: Elementor's ".elementor a { box-shadow: none }" removed their resting shadow on the old pages
+ * (the hover shadow stayed). Same here. */
+.ft-native a.ft-pf__card { box-shadow: none; }
+.ft-native a.ft-pf__card:hover { box-shadow: 0 20px 45px rgba(15, 23, 42, .16); }

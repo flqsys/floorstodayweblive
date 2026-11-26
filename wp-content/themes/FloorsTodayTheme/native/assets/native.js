@@ -7,7 +7,7 @@
 		var max = parseInt(btn.getAttribute('data-max'), 10);
 		var grid = document.getElementById('ftn-related-grid');
 		var url = ftNative.ajaxUrl + '?action=ftn_related&term=' + encodeURIComponent(btn.getAttribute('data-term')) +
-			'&per=' + encodeURIComponent(btn.getAttribute('data-per')) + '&page=' + page;
+			'&per=' + encodeURIComponent(btn.getAttribute('data-per')) + '&page=' + page + '&seed=' + encodeURIComponent(btn.getAttribute('data-seed') || '0');
 		btn.disabled = true;
 		fetch(url, { credentials: 'same-origin' })
 			.then(function (r) { return r.json(); })

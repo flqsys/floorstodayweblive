@@ -23,7 +23,8 @@ while (have_posts()) :
     $features = function_exists('get_field') ? (string) get_field('key_features', $post_id) : '';
     $faq_items = function_exists('ft_acf_faq_rows') ? ft_acf_faq_rows($post_id) : [];
     $per_page = (int) ftn_pp('ftn_pp_related_count');
-    $related = ($term && ftn_pp('ftn_pp_related_show') && $per_page > 0) ? ftn_related_query($term->term_id, 1, $per_page) : null;
+    $seed = 0;
+    $related = ($term && ftn_pp('ftn_pp_related_show') && $per_page > 0) ? ftn_related_query($term->term_id, 1, $per_page, $seed = wp_rand(1, 999999)) : null;
     ?>
     <main id="content" class="ftn-product<?php echo $term ? ' ftn-cat-' . esc_attr($term->slug) : ''; ?>">
 
@@ -92,7 +93,7 @@ while (have_posts()) :
                 </div>
                 <?php if ($related->max_num_pages > 1 && ftn_pp('ftn_pp_more_label') !== '') : ?>
                     <div class="ftn-more">
-                        <button type="button" class="ftn-btn ftn-more__btn" data-term="<?php echo (int) $term->term_id; ?>" data-per="<?php echo (int) $per_page; ?>" data-page="1" data-max="<?php echo (int) min(5, $related->max_num_pages); ?>"><?php echo esc_html(ftn_pp('ftn_pp_more_label')); ?></button>
+                        <button type="button" class="ftn-btn ftn-more__btn" data-term="<?php echo (int) $term->term_id; ?>" data-per="<?php echo (int) $per_page; ?>" data-page="1" data-seed="<?php echo (int) $seed; ?>" data-max="<?php echo (int) min(5, $related->max_num_pages); ?>"><?php echo esc_html(ftn_pp('ftn_pp_more_label')); ?></button>
                     </div>
                 <?php endif; ?>
             </section>
