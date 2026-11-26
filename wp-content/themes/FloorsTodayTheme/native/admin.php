@@ -275,7 +275,8 @@ function ftn_import_all($overwrite = false) {
         ftn_import_categories_from_elementor($overwrite),
         ftn_import_text_pages_from_elementor($overwrite),
         ftn_import_404_from_elementor($overwrite),
-        ftn_import_generated_fields_from_elementor($overwrite)
+        ftn_import_generated_fields_from_elementor($overwrite),
+        ftn_import_blog_from_elementor($overwrite)
     );
 }
 
@@ -367,8 +368,30 @@ function ftn_import_generated_fields_from_elementor($overwrite = false) {
         ftn_elementor_walk($data, function ($el) use (&$by_id) { $by_id[$el['id'] ?? ''] = $el['settings'] ?? []; });
         foreach ($page['fields'] as $f) {
             $value = $by_id[$f['element']][$f['setting']] ?? '';
-            ftn_import_set($f['name'], is_string($value) ? trim($value) : '', $overwrite, $log, (int) $page['page'], $page['title']);
+            ftn_import_set($f['name'], is_string($value) ? trim($value) : '', $overwrite, $log, !empty($page['options']) ? $page['options'] : (int) $page['page'], $page['title']);
         }
     }
+    return $log;
+}
+
+/** Posts > Blog Layout: the "Read more" label of the post cards and the "Load more" button of the post grid. */
+function ftn_import_blog_from_elementor($overwrite = false) {
+    $log = [];
+    $read_more = $load_more = '';
+    $docs = array_merge(ftn_elementor_templates('archive'), ftn_elementor_templates('single-post'), get_posts(['post_type' => 'page', 'name' => 'blog', 'numberposts' => 1]));
+    foreach ($docs as $doc) {
+        $data = json_decode((string) get_post_meta($doc->ID, '_elementor_data', true), true);
+        if (!is_array($data)) {
+            continue;
+        }
+        ftn_elementor_walk($data, function ($el) use (&$read_more, &$load_more) {
+            $w = $el['widgetType'] ?? '';
+            $s = $el['settings'] ?? [];
+            if ($w === 'posts' && $read_more === '') $read_more = trim((string) ($s['cards_read_more_text'] ?? ''));
+            if ($w === 'loop-grid' && $load_more === '' && ($s['pagination_type'] ?? '') !== '') $load_more = trim((string) ($s['text'] ?? ''));
+        });
+    }
+    ftn_import_set('ftn_blog_card_read_more', $read_more, $overwrite, $log, 'ft_blog_layout', 'Blog');
+    ftn_import_set('ftn_blog_load_more', $load_more, $overwrite, $log, 'ft_blog_layout', 'Blog');
     return $log;
 }

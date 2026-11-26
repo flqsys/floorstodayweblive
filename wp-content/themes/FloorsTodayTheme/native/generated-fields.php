@@ -21,6 +21,23 @@ return array (
       ),
     ),
   ),
+  'loop-8691' => 
+  array (
+    'page' => 8691,
+    'title' => 'Blogs',
+    'fields' => 
+    array (
+      0 => 
+      array (
+        'name' => 'loop_8691_06a9b5d_text',
+        'type' => 'text',
+        'element' => '06a9b5d',
+        'setting' => 'text',
+        'label' => 'Button – Read More',
+      ),
+    ),
+    'options' => 'ft_blog_layout',
+  ),
   'newsletter' => 
   array (
     'page' => 8996,
@@ -36,5 +53,22 @@ return array (
         'label' => 'Text editor – [floors_newsletter_cta title_color="#000" subtitl…',
       ),
     ),
+  ),
+  'post' => 
+  array (
+    'page' => 8400,
+    'title' => 'Blog',
+    'fields' => 
+    array (
+      0 => 
+      array (
+        'name' => 'post_5dffd67_title',
+        'type' => 'text',
+        'element' => '5dffd67',
+        'setting' => 'title',
+        'label' => 'Heading – More Blog Posts',
+      ),
+    ),
+    'options' => 'ft_blog_layout',
   ),
 );

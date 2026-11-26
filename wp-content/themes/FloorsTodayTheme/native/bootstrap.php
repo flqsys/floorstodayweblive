@@ -22,6 +22,8 @@ function ft_native_parts() {
         'text' => 'Text pages (pages with "Use the text page layout" on: Privacy Policy, Terms, Warranty, Product Care, 3-Year Warranty)',
         'error404' => '404 page (Pages > 404 Page)',
         'products-archive' => 'All products list (/our-products/)',
+        'post' => 'Blog posts',
+        'blog-archive' => 'Blog archives and search results (categories, tags, authors, dates, search)',
     ] + ft_native_page_parts();
 }
 
@@ -55,6 +57,12 @@ function ft_native_request_part() {
     }
     if (is_404()) {
         return 'error404';
+    }
+    if (is_singular('post')) {
+        return 'post';
+    }
+    if ((is_home() && !is_front_page()) || is_category() || is_tag() || is_author() || is_date() || is_search()) {
+        return 'blog-archive';
     }
     if (is_post_type_archive('our-products')) {
         return 'products-archive';

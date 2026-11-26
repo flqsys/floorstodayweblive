@@ -187,10 +187,41 @@ add_action('acf/init', function () {
         acf_add_local_field_group([
             'key' => 'group_ftn_gen_' . $slug,
             'title' => 'Page – ' . $page['title'] . ' (more texts)',
-            'location' => [[['param' => 'page', 'operator' => '==', 'value' => (string) $page['page']]]],
+            'location' => !empty($page['options']) ? [[['param' => 'options_page', 'operator' => '==', 'value' => 'ft-blog-layout']]] : [[['param' => 'page', 'operator' => '==', 'value' => (string) $page['page']]]],
             'instruction_placement' => 'field',
             'menu_order' => 50,
             'fields' => $fields,
         ]);
     }
+});
+
+/* Posts > Blog Layout: labels used by the blog lists (and any text from the old blog designs). */
+add_action('acf/init', function () {
+    if (!function_exists('acf_add_local_field_group')) {
+        return;
+    }
+    if (function_exists('acf_add_options_sub_page')) {
+        acf_add_options_sub_page([
+            'page_title' => 'Blog Layout',
+            'menu_title' => 'Blog Layout',
+            'menu_slug' => 'ft-blog-layout',
+            'parent_slug' => 'edit.php',
+            'capability' => 'edit_posts',
+            'post_id' => 'ft_blog_layout',
+            'autoload' => false,
+            'update_button' => 'Save changes',
+            'updated_message' => 'Blog layout saved.',
+        ]);
+    }
+    acf_add_local_field_group([
+        'key' => 'group_ftn_blog_layout',
+        'title' => 'Blog lists',
+        'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'ft-blog-layout']]],
+        'instruction_placement' => 'field',
+        'fields' => [
+            ftn_f_help('blog_help', 'Labels used by the lists of blog posts: on the Blog page, the blog archives and under each post. The posts themselves (title, image, text, category) are edited in Posts.'),
+            ftn_f('text', 'blog_card_read_more', 'ftn_blog_card_read_more', 'Post cards – "Read more" link', 50, ['instructions' => 'On the Blog page and the archives.']),
+            ftn_f('text', 'blog_load_more', 'ftn_blog_load_more', '"More Blog Posts" – Load more button', 50, ['instructions' => 'Under each post. Leave empty to hide the button.']),
+        ],
+    ]);
 });
