@@ -130,4 +130,45 @@ add_action('acf/init', function () {
             ftn_f('true_false', 'cat_natural', 'ftn_pp_natural_note', 'Natural Colour Note – Show on this category\'s products', 50, ['instructions' => 'Only on products whose "Natural colour variation" is Yes. The note\'s wording is in Product Page Layout.']),
         ],
     ]);
+
+    /* Text pages (Privacy Policy, Terms, Warranty, ...): title + the page's own content + newsletter. */
+    acf_add_local_field_group([
+        'key' => 'group_ftn_text_page',
+        'title' => 'Page Layout',
+        'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'page'], ['param' => 'page_type', 'operator' => '!=', 'value' => 'front_page']]],
+        'position' => 'side',
+        'instruction_placement' => 'field',
+        'fields' => [
+            ftn_f('true_false', 'text_layout', 'ftn_text_layout', 'Use the text page layout', 100, ['ui_on_text' => 'On', 'ui_off_text' => 'Off', 'instructions' => 'For pages that are just text: the page title at the top, then the content from the editor. Leave off for pages with their own design.']),
+            ftn_f('true_false', 'text_newsletter', 'ftn_text_newsletter', 'Newsletter – Show the band at the bottom', 100, ['conditional_logic' => [[['field' => 'field_ftn_text_layout', 'operator' => '==', 'value' => '1']]]]),
+        ],
+    ]);
+
+    /* 404 page ("page not found"). */
+    if (function_exists('acf_add_options_sub_page')) {
+        acf_add_options_sub_page([
+            'page_title' => '404 Page',
+            'menu_title' => '404 Page',
+            'menu_slug' => 'ft-404-page',
+            'parent_slug' => 'edit.php?post_type=page',
+            'capability' => 'edit_pages',
+            'post_id' => 'ft_404_page',
+            'autoload' => false,
+            'update_button' => 'Save changes',
+            'updated_message' => '404 page saved.',
+        ]);
+    }
+    acf_add_local_field_group([
+        'key' => 'group_ftn_404',
+        'title' => '404 Page – shown when a page is not found',
+        'location' => [[['param' => 'options_page', 'operator' => '==', 'value' => 'ft-404-page']]],
+        'instruction_placement' => 'field',
+        'fields' => [
+            ftn_f_help('e404_help', 'This page shows when someone opens an address that does not exist on the site (an old link or a typo). Leave a field empty to take it off the page.'),
+            ftn_f('text', 'e404_title', 'ftn_404_title', 'Heading', 50, ['instructions' => 'The big blue text.']),
+            ftn_f('wysiwyg', 'e404_text', 'ftn_404_text', 'Text', 100, ['tabs' => 'all', 'toolbar' => 'full', 'media_upload' => 0, 'instructions' => 'Shown in the dashed box under the heading.']),
+            ftn_f('text', 'e404_button', 'ftn_404_button', 'Button – Label', 50),
+            ftn_f('text', 'e404_link', 'ftn_404_link', 'Button – Link', 50, ['placeholder' => '/', 'instructions' => 'A page on this site, for example / for the home page.']),
+        ],
+    ]);
 });

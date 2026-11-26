@@ -19,6 +19,8 @@ function ft_native_parts() {
     return [
         'product' => 'Product pages (all 5 categories)',
         'category' => 'Category pages (Solid Hardwood, Engineered Hardwood, Laminate, Vinyl, Carpet)',
+        'text' => 'Text pages (pages with "Use the text page layout" on: Privacy Policy, Terms, Warranty, Product Care, 3-Year Warranty)',
+        'error404' => '404 page (Pages > 404 Page)',
     ];
 }
 
@@ -38,6 +40,12 @@ function ft_native_request_part() {
     }
     if (is_tax('categories')) {
         return 'category';
+    }
+    if (is_404()) {
+        return 'error404';
+    }
+    if (is_page() && !is_front_page() && function_exists('get_field') && get_field('ftn_text_layout', get_queried_object_id())) {
+        return 'text';
     }
     return '';
 }
@@ -88,6 +96,15 @@ add_action('wp_enqueue_scripts', function () {
     $kit = FT_NATIVE_DIR . '/assets/kit.css';
     wp_enqueue_style('ft-native-kit', $base . 'kit.css', [], is_readable($kit) ? (string) filemtime($kit) : null);
     wp_enqueue_style('ft-native', $base . 'native.css', ['ft-native-kit'], is_readable($css) ? (string) filemtime($css) : null);
+    // Each part's own styles, only on that part's pages.
+    $part_css = FT_NATIVE_DIR . '/assets/parts/' . ft_native_current() . '.css';
+    if (is_readable($part_css)) {
+        wp_enqueue_style('ft-native-' . ft_native_current(), $base . 'parts/' . ft_native_current() . '.css', ['ft-native'], (string) filemtime($part_css));
+    }
+    $fonts = ft_native_part_fonts(ft_native_current());
+    if ($fonts) {
+        wp_enqueue_style('ft-native-part-fonts', 'https://fonts.googleapis.com/css2?' . $fonts . '&display=swap', [], null);
+    }
     wp_enqueue_script('ft-native', $base . 'native.js', [], is_readable($js) ? (string) filemtime($js) : null, true);
     wp_localize_script('ft-native', 'ftNative', [
         'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -109,4 +126,12 @@ function ft_native_drop_elementor_assets() {
             }
         }
     }
+}
+
+/** Extra Google fonts a part's design uses (query string for fonts.googleapis.com/css2). */
+function ft_native_part_fonts($part) {
+    $fonts = [
+        'error404' => 'family=Poppins:wght@500;700',
+    ];
+    return $fonts[$part] ?? '';
 }

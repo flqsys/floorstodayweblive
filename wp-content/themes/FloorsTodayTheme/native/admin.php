@@ -30,13 +30,13 @@ function ftn_admin_page() {
             $notice = 'Saved.';
             if (array_diff_key($on, $before)) {
                 // A part was just switched on: fill any empty fields from Elementor so the page is complete.
-                $log = array_merge(ftn_import_product_from_elementor(false), ftn_import_categories_from_elementor(false));
+                $log = ftn_import_all(false);
                 if ($log) {
                     $notice .= ' Empty fields were filled from Elementor: ' . implode('; ', $log) . '.';
                 }
             }
         } elseif ($_POST['ftn_action'] === 'import') {
-            $log = array_merge(ftn_import_product_from_elementor(!empty($_POST['ftn_overwrite'])), ftn_import_categories_from_elementor(!empty($_POST['ftn_overwrite'])));
+            $log = ftn_import_all(!empty($_POST['ftn_overwrite']));
             $notice = 'Copied from Elementor: ' . ($log ? implode('; ', $log) : 'nothing to copy (fields already filled)') . '.';
         }
     }
@@ -266,4 +266,87 @@ function ftn_import_set($field, $value, $overwrite, array &$log, $where = FTN_PP
     }
     update_field($field, $value, $where);
     $log[] = ($label !== '' ? $label . ': ' : '') . $field;
+}
+
+/** Every "copy from Elementor" step, in one go. */
+function ftn_import_all($overwrite = false) {
+    return array_merge(
+        ftn_import_product_from_elementor($overwrite),
+        ftn_import_categories_from_elementor($overwrite),
+        ftn_import_text_pages_from_elementor($overwrite),
+        ftn_import_404_from_elementor($overwrite)
+    );
+}
+
+/** Published Elementor templates of one type. */
+function ftn_elementor_templates($type) {
+    return get_posts(['post_type' => 'elementor_library', 'post_status' => 'publish', 'numberposts' => -1, 'meta_key' => '_elementor_template_type', 'meta_value' => $type]);
+}
+
+/** A link from Elementor as a path on this site (/contact/), so it keeps working on every copy of the site. */
+function ftn_local_path($url) {
+    $url = trim((string) $url);
+    if ($url === '' || $url[0] === '/' || $url[0] === '#') {
+        return $url;
+    }
+    $p = wp_parse_url($url);
+    if (!empty($p['host']) && !in_array($p['host'], ['localhost', wp_parse_url(home_url(), PHP_URL_HOST), 'floorstoday.ca', 'www.floorstoday.ca'], true)) {
+        return $url; // another site: keep as is
+    }
+    $path = $p['path'] ?? '/';
+    $home = rtrim((string) wp_parse_url(home_url('/'), PHP_URL_PATH), '/');
+    foreach (array_filter([$home, '/floortoday']) as $prefix) {
+        if ($prefix !== '' && strpos($path, $prefix . '/') === 0) {
+            $path = substr($path, strlen($prefix));
+            break;
+        }
+    }
+    return ($path ?: '/') . (isset($p['query']) ? '?' . $p['query'] : '') . (isset($p['fragment']) ? '#' . $p['fragment'] : '');
+}
+
+/** Text pages: the pages the Elementor "Standard Pages" template is used on get "Use the text page layout". */
+function ftn_import_text_pages_from_elementor($overwrite = false) {
+    $log = [];
+    foreach (ftn_elementor_templates('single-page') as $tpl) {
+        $has_news = strpos((string) get_post_meta($tpl->ID, '_elementor_data', true), 'floors_newsletter_cta') !== false;
+        foreach ((array) get_post_meta($tpl->ID, '_elementor_conditions', true) as $c) {
+            if (!preg_match('#^include/singular/page/(\d+)$#', (string) $c, $m)) {
+                continue;
+            }
+            $page = get_post((int) $m[1]);
+            if (!$page || $page->post_type !== 'page' || get_post_meta($page->ID, '_elementor_edit_mode', true) === 'builder') {
+                continue; // missing page, or one with its own Elementor design
+            }
+            ftn_import_set('ftn_text_layout', 1, $overwrite, $log, $page->ID, $page->post_title);
+            ftn_import_set('ftn_text_newsletter', $has_news ? 1 : 0, $overwrite, $log, $page->ID, $page->post_title);
+        }
+    }
+    return $log;
+}
+
+/** 404 page: heading, text and button from the Elementor "404 Template". */
+function ftn_import_404_from_elementor($overwrite = false) {
+    $log = [];
+    foreach (ftn_elementor_templates('error-404') as $tpl) {
+        $data = json_decode((string) get_post_meta($tpl->ID, '_elementor_data', true), true);
+        if (!is_array($data)) {
+            continue;
+        }
+        $v = ['ftn_404_title' => '', 'ftn_404_text' => '', 'ftn_404_button' => '', 'ftn_404_link' => ''];
+        ftn_elementor_walk($data, function ($el) use (&$v) {
+            $w = $el['widgetType'] ?? '';
+            $s = $el['settings'] ?? [];
+            if ($w === 'heading' && $v['ftn_404_title'] === '') $v['ftn_404_title'] = trim((string) ($s['title'] ?? ''));
+            if ($w === 'text-editor' && $v['ftn_404_text'] === '') $v['ftn_404_text'] = trim((string) ($s['editor'] ?? ''));
+            if ($w === 'button' && $v['ftn_404_button'] === '') {
+                $v['ftn_404_button'] = trim((string) ($s['text'] ?? ''));
+                $v['ftn_404_link'] = ftn_local_path($s['link']['url'] ?? '');
+            }
+        });
+        foreach ($v as $field => $value) {
+            ftn_import_set($field, $value, $overwrite, $log, 'ft_404_page', '404');
+        }
+        break; // one 404 page
+    }
+    return $log;
 }

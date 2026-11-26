@@ -1,0 +1,19 @@
+/* Text pages: same sizes as the Elementor "Standard Pages" template on the live site. */
+.ftn-text__head { padding: 10px; }
+.ftn-text__head, .ftn-text__body { box-sizing: border-box; }
+.ftn-text__title { max-width: 1340px; margin: 0 auto; padding: 50px 50px 20px; box-sizing: border-box; text-align: center; }
+.ft-native .ftn-text__title { font-family: Roboto, sans-serif; font-weight: 600; color: #202020; }
+.ftn-text__body { padding: 0 0 100px; }
+.ftn-text__content { max-width: 1340px; margin: 0 auto; padding: 30px; box-sizing: border-box; border-radius: 5px; }
+.ftn-text__content img { max-width: 100%; height: auto; }
+@media (max-width: 1024px) {
+	.ftn-text__head { padding: 40px 20px 20px; }
+	.ftn-text__title { padding: 0; }
+	.ftn-text__body { padding: 20px; }
+}
+@media (max-width: 767px) {
+	.ftn-text__head { padding: 25px 15px 15px; }
+	.ft-native .ftn-text__title { font-size: 30px; }
+	.ftn-text__body { padding: 14px; }
+	.ftn-text__content { padding: 20px; }
+}
