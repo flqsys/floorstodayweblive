@@ -35,7 +35,7 @@ if (function_exists('ft_should_show_global_header_footer') && ft_should_show_glo
 	echo do_shortcode('[floors_header]');
 } elseif ( ! function_exists( 'elementor_theme_do_location' ) || ! elementor_theme_do_location( 'header' ) ) {
 	if ( hello_elementor_display_header_footer() ) {
-		if ( did_action( 'elementor/loaded' ) && hello_header_footer_experiment_active() ) {
+		if ( did_action( 'elementor/loaded' ) && function_exists( 'hello_header_footer_experiment_active' ) && hello_header_footer_experiment_active() ) {
 			get_template_part( 'template-parts/dynamic-header' );
 		} else {
 			get_template_part( 'template-parts/header' );
