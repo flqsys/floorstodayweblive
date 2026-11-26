@@ -1,0 +1,2 @@
+/* All products list (/our-products/): the filter in a 1340px box with 50px padding, like the Elementor archive template. */
+.ftn-shop__filter { max-width: 1340px; margin: 0 auto; padding: 50px; box-sizing: content-box; }

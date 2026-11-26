@@ -35,3 +35,13 @@ body.ft-native {
 	.ft-native h1 { font-size: 30px; line-height: 1.2em; }
 	.ft-native h2 { font-size: 25px; line-height: 1.4em; }
 }
+/* The site's standard button (Elementor's button widget with the kit colours). */
+.ft-native .ftn-kit-btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 13px; box-sizing: border-box;
+	padding: 12px 24px; border-radius: 20px; background-color: #235bb8; color: #fff;
+	font-size: 18px; font-weight: 500; line-height: 1; text-decoration: none; transition: all .3s;
+}
+.ft-native .ftn-kit-btn:hover, .ft-native .ftn-kit-btn:focus {
+	color: #fff; background-color: transparent; background-image: linear-gradient(234deg, #223d69 0%, #235bb8 100%);
+}
+.ft-native .ftn-kit-btn .ftn-icon { width: 1em; height: 1em; fill: currentColor; flex: none; }

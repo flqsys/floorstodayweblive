@@ -21,7 +21,19 @@ function ft_native_parts() {
         'category' => 'Category pages (Solid Hardwood, Engineered Hardwood, Laminate, Vinyl, Carpet)',
         'text' => 'Text pages (pages with "Use the text page layout" on: Privacy Policy, Terms, Warranty, Product Care, 3-Year Warranty)',
         'error404' => '404 page (Pages > 404 Page)',
-    ];
+        'products-archive' => 'All products list (/our-products/)',
+    ] + ft_native_page_parts();
+}
+
+/** Pages with their own native design: templates/page-<slug>.php, one switch each. */
+function ft_native_page_parts() {
+    $parts = [];
+    foreach (glob(FT_NATIVE_DIR . '/templates/page-*.php') ?: [] as $file) {
+        $slug = substr(basename($file, '.php'), 5);
+        $page = get_page_by_path($slug);
+        $parts['page-' . $slug] = 'Page: ' . ($page ? $page->post_title : $slug) . ' (/' . $slug . '/)';
+    }
+    return $parts;
 }
 
 /** Is this part rendered natively for the current request? */
@@ -43,6 +55,15 @@ function ft_native_request_part() {
     }
     if (is_404()) {
         return 'error404';
+    }
+    if (is_post_type_archive('our-products')) {
+        return 'products-archive';
+    }
+    if (is_page() && !is_front_page()) {
+        $page = get_queried_object();
+        if ($page && is_readable(FT_NATIVE_DIR . '/templates/page-' . $page->post_name . '.php')) {
+            return 'page-' . $page->post_name;
+        }
     }
     if (is_page() && !is_front_page() && function_exists('get_field') && get_field('ftn_text_layout', get_queried_object_id())) {
         return 'text';

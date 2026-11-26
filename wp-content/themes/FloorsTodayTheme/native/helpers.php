@@ -101,3 +101,23 @@ function ftn_ajax_related() {
     }
     wp_send_json_success(['html' => $html, 'more' => $page < min(5, (int) $q->max_num_pages)]);
 }
+
+/** A link typed in a field: "/booking/" becomes a full address on this site, full addresses are kept. */
+function ftn_url($value) {
+    $value = trim((string) $value);
+    if ($value === '') {
+        return '';
+    }
+    return ($value[0] === '/') ? home_url($value) : $value;
+}
+
+/** Small inline icons used in the designs (Font Awesome shapes, so no icon font is loaded). */
+function ftn_icon($name) {
+    $icons = [
+        'arrow-right' => ['0 0 448 512', 'M190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3z'],
+    ];
+    if (!isset($icons[$name])) {
+        return '';
+    }
+    return '<svg class="ftn-icon" aria-hidden="true" viewBox="' . $icons[$name][0] . '" xmlns="http://www.w3.org/2000/svg"><path d="' . $icons[$name][1] . '"/></svg>';
+}

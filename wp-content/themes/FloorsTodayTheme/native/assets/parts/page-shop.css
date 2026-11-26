@@ -1,0 +1,24 @@
+/* Shop page: same sizes as the Elementor Shop page on the live site. */
+.ftn-shop__hero { display: flex; flex-direction: column; justify-content: center; min-height: 469px; padding: 0 50px; box-sizing: border-box; background-position: center center; background-repeat: no-repeat; background-size: cover; }
+.ftn-shop__hero-inner { width: 100%; max-width: 1340px; margin: 0 auto; padding: 50px 0; box-sizing: border-box; }
+.ftn-shop__hero-text { display: flex; flex-direction: column; gap: 20px; width: 44%; padding: 10px; box-sizing: border-box; }
+.ft-native .ftn-shop__title { margin: 0; font-size: 51px; line-height: 51px; }
+.ftn-shop__intro > :last-child { margin-bottom: 14px; }
+.ftn-shop__collection { max-width: 1340px; margin: 0 auto; padding: 50px 50px 0; box-sizing: content-box; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.ft-native .ftn-shop__coll-title { margin: 0; width: 100%; text-align: center; }
+.ftn-shop__coll-intro { width: 56%; padding: 10px; box-sizing: border-box; text-align: center; }
+.ftn-shop__filter { max-width: 1340px; margin: 0 auto; padding: 50px; box-sizing: content-box; }
+@media (max-width: 1024px) {
+	.ftn-shop__hero-text { padding: 20px; }
+	.ftn-shop__coll-intro { padding: 20px; }
+}
+@media (max-width: 767px) {
+	.ftn-shop__hero { padding: 0 10px; }
+	.ftn-shop__hero-inner { padding: 10px 0; }
+	.ftn-shop__hero-text { width: 100%; }
+	.ft-native .ftn-shop__title { font-size: 30px; line-height: 1.1em; text-align: center; }
+	.ft-native .ftn-shop__cta .ftn-kit-btn { display: flex; width: 100%; font-size: 14px; }
+	.ftn-shop__collection { padding: 20px 10px; }
+	.ftn-shop__coll-intro { width: 100%; padding: 0; }
+	.ftn-shop__filter { padding: 0; }
+}
