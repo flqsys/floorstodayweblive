@@ -121,3 +121,85 @@ function ftn_icon($name) {
     }
     return '<svg class="ftn-icon" aria-hidden="true" viewBox="' . $icons[$name][0] . '" xmlns="http://www.w3.org/2000/svg"><path d="' . $icons[$name][1] . '"/></svg>';
 }
+
+/* ---- Pages generated from their old Elementor design (templates/page-*.php) ---- */
+
+/** Call at the top of such a template: loads the shared layout CSS and the body classes the design expects. */
+function ftn_elementor_layout($design_id, array $fonts = []) {
+    $GLOBALS['ftn_layout'] = (int) $design_id;
+    $GLOBALS['ftn_layout_fonts'] = $fonts;
+    add_filter('body_class', function ($classes) use ($design_id) {
+        $classes[] = 'elementor-kit-' . (int) get_option('elementor_active_kit', 15);
+        $classes[] = 'elementor-page';
+        $classes[] = 'elementor-page-' . (int) $design_id;
+        return $classes;
+    });
+}
+
+/** Text from a field, with the before/after/fallback text the design used around it. */
+function ftn_dyn_text($field, $post_id, array $args = []) {
+    $value = ftn_field($field, $post_id);
+    if (is_array($value)) {
+        $value = $value['url'] ?? ($value['title'] ?? '');
+    }
+    $value = (string) $value;
+    if ($value === '') {
+        return (string) ($args['fallback'] ?? '');
+    }
+    return ($args['before'] ?? '') . $value . ($args['after'] ?? '');
+}
+
+/** Same, for headings and short texts that may hold a little HTML (a <br>, bold, a link). */
+function ftn_dyn_html($field, $post_id, array $args = []) {
+    return wp_kses_post(ftn_dyn_text($field, $post_id, $args));
+}
+
+/** Same, for text blocks: paragraphs, shortcodes and typography like the old text widget. */
+function ftn_dyn_editor($field, $post_id, array $args = []) {
+    $content = ftn_dyn_text($field, $post_id, $args);
+    if ($content === '') {
+        return '';
+    }
+    if (strpos($content, '<p') === false && strpos($content, "\n") !== false) {
+        $content = wpautop($content);
+    }
+    return wp_kses_post(wptexturize(do_shortcode(shortcode_unautop($content))));
+}
+
+/** Attachment id from an image field (whatever its return format). */
+function ftn_dyn_image_id($field, $post_id) {
+    $value = function_exists('get_field') ? get_field($field, $post_id, false) : '';
+    if (is_array($value)) {
+        $value = $value['ID'] ?? ($value['id'] ?? 0);
+    }
+    if (!is_numeric($value) && is_string($value) && $value !== '') {
+        $value = attachment_url_to_postid($value);
+    }
+    return (int) $value;
+}
+
+function ftn_dyn_image_url($field, $post_id, $size = 'full') {
+    $id = ftn_dyn_image_id($field, $post_id);
+    return $id ? (string) wp_get_attachment_image_url($id, $size) : '';
+}
+
+/** <img> for an image field. Alt text: the page's "<field>_alt" field if filled, otherwise the Media Library alt. */
+function ftn_dyn_img($field, $post_id, $size = 'large') {
+    $id = ftn_dyn_image_id($field, $post_id);
+    if (!$id) {
+        return '';
+    }
+    $attr = [];
+    $alt = (string) ftn_field($field . '_alt', $post_id);
+    if ($alt !== '') {
+        $attr['alt'] = $alt;
+    }
+    return wp_get_attachment_image($id, $size, false, $attr);
+}
+
+/** style="background-image:..." for a box whose background comes from a field or the featured image. */
+function ftn_dyn_bg_attr($url) {
+    if ($url) {
+        echo ' style="background-image:url(\'' . esc_url($url) . '\')"';
+    }
+}

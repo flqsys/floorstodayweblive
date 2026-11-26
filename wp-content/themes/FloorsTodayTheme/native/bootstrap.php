@@ -117,10 +117,22 @@ add_action('wp_enqueue_scripts', function () {
     $kit = FT_NATIVE_DIR . '/assets/kit.css';
     wp_enqueue_style('ft-native-kit', $base . 'kit.css', [], is_readable($kit) ? (string) filemtime($kit) : null);
     wp_enqueue_style('ft-native', $base . 'native.css', ['ft-native-kit'], is_readable($css) ? (string) filemtime($css) : null);
+    // Pages generated from their old Elementor design: the shared layout rules first.
+    $deps = ['ft-native'];
+    if (!empty($GLOBALS['ftn_layout'])) {
+        $layout = FT_NATIVE_DIR . '/assets/layout/layout.css';
+        wp_enqueue_style('ft-native-layout', $base . 'layout/layout.css', ['ft-native'], (string) filemtime($layout));
+        wp_enqueue_style('ft-native-robotoslab', 'https://fonts.googleapis.com/css?family=Roboto+Slab:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&display=swap', [], null);
+        $deps[] = 'ft-native-layout';
+        foreach ((array) ($GLOBALS['ftn_layout_fonts'] ?? []) as $i => $family) {
+            // Same Google Fonts request Elementor made for the fonts the design uses (Cloudflare serves them from the site).
+            wp_enqueue_style('ft-native-gf-' . sanitize_title($family), 'https://fonts.googleapis.com/css?family=' . rawurlencode($family) . ':100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&display=swap', [], null);
+        }
+    }
     // Each part's own styles, only on that part's pages.
     $part_css = FT_NATIVE_DIR . '/assets/parts/' . ft_native_current() . '.css';
     if (is_readable($part_css)) {
-        wp_enqueue_style('ft-native-' . ft_native_current(), $base . 'parts/' . ft_native_current() . '.css', ['ft-native'], (string) filemtime($part_css));
+        wp_enqueue_style('ft-native-' . ft_native_current(), $base . 'parts/' . ft_native_current() . '.css', $deps, (string) filemtime($part_css));
     }
     $fonts = ft_native_part_fonts(ft_native_current());
     if ($fonts) {
