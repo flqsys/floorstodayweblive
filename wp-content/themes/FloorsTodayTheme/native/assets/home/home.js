@@ -80,9 +80,79 @@
     }
   }
 
+  /* ---------- Reviews widget: its script goes inside its mount point (it renders next to its own tag) ---------- */
+  function initReviews() {
+    var box = document.getElementById('ft-reviews-embed');
+    if (!box) return;
+    var src = box.getAttribute('data-ft-embed-src'), id = box.getAttribute('data-ft-embed-id') || 'ft-embed-widget';
+    if (!src || document.getElementById(id)) return;
+    var sc = document.createElement('script');
+    sc.src = src;
+    sc.id = id;
+    sc.defer = true;
+    box.appendChild(sc);
+  }
+
+  /* ---------- "#estimate" buttons scroll smoothly to the form (phones open the sheet instead) ---------- */
+  function initScrollLinks() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-ft-scroll-estimate]');
+      if (!a || window.matchMedia('(max-width: 639.98px)').matches) return;
+      var t = document.getElementById('estimate');
+      if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ---------- Offer details popup ---------- */
+  function initOfferModal() {
+    var modal = document.querySelector('[data-ft-offer-modal]');
+    if (!modal) return;
+    // Same as the app: the popup sits on <body>, above everything else.
+    document.body.appendChild(modal);
+    var prev = null, saved = ['', ''];
+    function close() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = saved[0];
+      document.body.style.paddingRight = saved[1];
+      if (prev && prev.focus) prev.focus();
+    }
+    function open() {
+      if (!modal.hidden) return;
+      prev = document.activeElement;
+      var sb = window.innerWidth - document.documentElement.clientWidth;
+      saved = [document.body.style.overflow, document.body.style.paddingRight];
+      document.body.style.overflow = 'hidden';
+      if (sb > 0) document.body.style.paddingRight = sb + 'px';
+      modal.hidden = false;
+      var c = modal.querySelector('button[data-ft-offer-close]');
+      if (c) c.focus();
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-ft-open-offer]')) { e.preventDefault(); open(); }
+    });
+    modal.addEventListener('mousedown', function (e) { if (e.target === modal) close(); });
+    modal.querySelectorAll('[data-ft-offer-close]').forEach(function (b) { b.addEventListener('click', close); });
+    window.addEventListener('ft:open-offer-details', open);
+    document.addEventListener('keydown', function (e) {
+      if (modal.hidden) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = [].slice.call(modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+  }
+
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   ready(function () {
     initHeader();
     initEstimateLinks();
+    initReviews();
+    initScrollLinks();
+    initOfferModal();
   });
 })();

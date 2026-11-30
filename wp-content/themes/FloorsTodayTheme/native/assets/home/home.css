@@ -7,3 +7,12 @@
 #estimate .ft-bfl .ft-bfl__legend{line-height:28px!important}
 #estimate .ft-bfl .ft-bfl__steplabel{line-height:20px!important}
 #estimate .ft-bfl .ft-bfl__foot{line-height:16px!important}
+/* Hero form colours = the homepage colours (same as the app form). */
+#estimate .ft-bfl{color:var(--foreground)!important}
+#estimate .ft-bfl .ft-bfl__steps li,#estimate .ft-bfl .ft-bfl__trap,#estimate .ft-bfl .ft-bfl__trap input{color:var(--foreground)!important}
+#estimate .ft-bfl .ft-bfl__tile{color:var(--foreground)!important}
+#estimate .ft-bfl .ft-bfl__tile svg{color:var(--muted-foreground)!important}
+#estimate .ft-bfl .ft-bfl__submit,#estimate .ft-bfl .ft-bfl__submit svg{color:#fff!important}
+#estimate .ft-bfl .ft-bfl__form{padding-top:23px!important;padding-bottom:23px!important}
+#estimate .ft-bfl .ft-bfl__foot > span:first-child svg{color:var(--muted-foreground)!important}
+#estimate .ft-bfl{max-width:none!important;margin-left:0!important;margin-right:0!important}
