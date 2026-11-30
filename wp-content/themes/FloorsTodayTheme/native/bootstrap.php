@@ -17,6 +17,7 @@ define('FT_NATIVE_OPTION', 'ft_native_parts');
 /** Parts that have a native template, with the label shown in the admin page. */
 function ft_native_parts() {
     return [
+        'home' => 'Homepage',
         'product' => 'Product pages (all 5 categories)',
         'category' => 'Category pages (Solid Hardwood, Engineered Hardwood, Laminate, Vinyl, Carpet)',
         'text' => 'Text pages (pages with "Use the text page layout" on: Privacy Policy, Terms, Warranty, Product Care, 3-Year Warranty)',
@@ -49,6 +50,9 @@ function ft_native_is_on($part) {
 
 /** The part the current request belongs to, or '' when it has no native template. */
 function ft_native_request_part() {
+    if (is_front_page() && !is_paged()) {
+        return 'home';
+    }
     if (is_singular('our-products')) {
         return 'product';
     }
@@ -91,6 +95,7 @@ function ft_native_current() {
 
 require_once FT_NATIVE_DIR . '/fields.php';
 require_once FT_NATIVE_DIR . '/helpers.php';
+require_once FT_NATIVE_DIR . '/home/home.php';
 if (is_admin()) {
     require_once FT_NATIVE_DIR . '/admin.php';
 }

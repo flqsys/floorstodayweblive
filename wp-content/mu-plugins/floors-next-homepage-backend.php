@@ -1224,13 +1224,17 @@ add_action('template_redirect', function () {
         return;
     }
 
+    // Native homepage (theme template, Appearance > Native Pages > Homepage): the page body is built by the theme and
+    // then gets exactly the same head tags, tracking and scripts below as the Next export.
+    $ft_native_home = function_exists('ft_native_current') && ft_native_current() === 'home' && function_exists('ft_native_home_html');
+
     $homepage_file = trailingslashit(ABSPATH) . 'public/index.html';
 
-    if (!is_readable($homepage_file)) {
+    if (!$ft_native_home && !is_readable($homepage_file)) {
         return;
     }
 
-    $html = file_get_contents($homepage_file);
+    $html = $ft_native_home ? ft_native_home_html() : file_get_contents($homepage_file);
 
     if ($html === false) {
         return;
@@ -1302,7 +1306,7 @@ add_action('template_redirect', function () {
 
     $seo_tags = "\n"
         . '<title>' . esc_html($seo_title) . '</title>' . "\n"
-        . '<script>window.__FT_HOMEPAGE_SETTINGS__=' . $initial_settings . ';window.__FT_NCTA_HTML__=' . $ncta_json . ';</script>' . "\n"
+        . ($ft_native_home ? '' : '<script>window.__FT_HOMEPAGE_SETTINGS__=' . $initial_settings . ';window.__FT_NCTA_HTML__=' . $ncta_json . ';</script>' . "\n") // the native page has no React to read these
         . ($settings['logo_image']
             ? '<link rel="preload" as="image" href="' . esc_url($settings['logo_image']) . '" fetchpriority="high">' . "\n"
             : '')

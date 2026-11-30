@@ -168,6 +168,7 @@ function ftn_admin_groups(array $parts) {
         'products-archive' => ['Products & categories', 'All products list', '/our-products/', (string) get_post_type_archive_link('our-products')],
         'post' => ['Blog', 'Blog posts', 'Every blog post', $first(['post_type' => 'post'])],
         'blog-archive' => ['Blog', 'Blog archives & search', 'Categories, tags, authors, dates and search results', home_url('/?s=floor')],
+        'home' => ['Pages', 'Homepage', 'The front page (/) - built by the theme instead of the separate homepage app', home_url('/')],
         'text' => ['Pages', 'Text pages', 'Pages with "Use the text page layout": Privacy Policy, Terms, Warranty, Product Care, 3-Year Warranty', $privacy ? get_permalink($privacy) : ''],
         'error404' => ['Pages', '404 page', 'Texts in Pages > 404 Page', home_url('/zz-page-not-found/')],
     ];
