@@ -121,15 +121,16 @@ add_action('wp_enqueue_scripts', function () {
     $css = FT_NATIVE_DIR . '/assets/native.css';
     $js = FT_NATIVE_DIR . '/assets/native.js';
     $base = get_stylesheet_directory_uri() . '/native/assets/';
+    $rev = '-2'; // raise to make browsers and Cloudflare fetch fresh copies of every native file
     wp_enqueue_style('ft-native-fonts', 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap', [], null);
     $kit = FT_NATIVE_DIR . '/assets/kit.css';
-    wp_enqueue_style('ft-native-kit', $base . 'kit.css', [], is_readable($kit) ? (string) filemtime($kit) : null);
-    wp_enqueue_style('ft-native', $base . 'native.css', ['ft-native-kit'], is_readable($css) ? (string) filemtime($css) : null);
+    wp_enqueue_style('ft-native-kit', $base . 'kit.css', [], is_readable($kit) ? (string) filemtime($kit) . $rev : null);
+    wp_enqueue_style('ft-native', $base . 'native.css', ['ft-native-kit'], is_readable($css) ? (string) filemtime($css) . $rev : null);
     // Pages generated from their old Elementor design: the shared layout rules first.
     $deps = ['ft-native'];
     if (!empty($GLOBALS['ftn_layout'])) {
         $layout = FT_NATIVE_DIR . '/assets/layout/layout.css';
-        wp_enqueue_style('ft-native-layout', $base . 'layout/layout.css', ['ft-native'], (string) filemtime($layout));
+        wp_enqueue_style('ft-native-layout', $base . 'layout/layout.css', ['ft-native'], (string) filemtime($layout) . $rev);
         wp_enqueue_style('ft-native-robotoslab', 'https://fonts.googleapis.com/css?family=Roboto+Slab:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&display=swap', [], null);
         $deps[] = 'ft-native-layout';
         foreach ((array) ($GLOBALS['ftn_layout_fonts'] ?? []) as $i => $family) {
@@ -140,13 +141,13 @@ add_action('wp_enqueue_scripts', function () {
     // Each part's own styles, only on that part's pages.
     $part_css = FT_NATIVE_DIR . '/assets/parts/' . ft_native_current() . '.css';
     if (is_readable($part_css)) {
-        wp_enqueue_style('ft-native-' . ft_native_current(), $base . 'parts/' . ft_native_current() . '.css', $deps, (string) filemtime($part_css));
+        wp_enqueue_style('ft-native-' . ft_native_current(), $base . 'parts/' . ft_native_current() . '.css', $deps, (string) filemtime($part_css) . $rev);
     }
     $fonts = ft_native_part_fonts(ft_native_current());
     if ($fonts) {
         wp_enqueue_style('ft-native-part-fonts', 'https://fonts.googleapis.com/css2?' . $fonts . '&display=swap', [], null);
     }
-    wp_enqueue_script('ft-native', $base . 'native.js', [], is_readable($js) ? (string) filemtime($js) : null, true);
+    wp_enqueue_script('ft-native', $base . 'native.js', [], is_readable($js) ? (string) filemtime($js) . $rev : null, true);
     wp_localize_script('ft-native', 'ftNative', [
         'ajaxUrl' => admin_url('admin-ajax.php'),
     ]);
@@ -183,7 +184,7 @@ add_action('wp_enqueue_scripts', function () {
         return; // Elementor still loads its own kit
     }
     $file = FT_NATIVE_DIR . '/assets/layout/site-kit.css';
-    wp_enqueue_style('ft-site-kit', get_stylesheet_directory_uri() . '/native/assets/layout/site-kit.css', [], (string) filemtime($file));
+    wp_enqueue_style('ft-site-kit', get_stylesheet_directory_uri() . '/native/assets/layout/site-kit.css', [], (string) filemtime($file) . '-2');
 }, 5);
 add_filter('body_class', function ($classes) {
     if (!did_action('elementor/loaded')) {

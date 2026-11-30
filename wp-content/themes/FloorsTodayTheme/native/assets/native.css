@@ -173,7 +173,7 @@
 .ftn-hero__arrow { text-align: center; line-height: 0; }
 .ftn-hero__arrow a { position: relative; display: inline-block; }
 .ftn-hero__arrow img { position: relative; z-index: 2; display: inline-block; width: 50px; height: 50px; }
-.ftn-hero__ring { position: absolute; z-index: 1; left: 50%; top: 50%; width: 103px; height: 103px; pointer-events: none; } /* live's pulse starts at the arrow's centre (sits down and to the right of it) */
+.ftn-hero__ring { position: absolute; z-index: 1; left: 50%; top: 50%; width: 103px; height: 103px; transform: translate(-50%, -50%); pointer-events: none; } /* the pulse sits centred behind the arrow */
 .ftn-hero__ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(204, 156, 46, .32); animation: ftn-ring 2s infinite; }
 .ftn-hero__ring span { position: absolute; left: 50%; top: 50%; width: 17px; height: 17px; border-radius: 50%; background: rgba(204, 156, 46, .32); transform: translate(-50%, -50%); }
 @keyframes ftn-ring { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.5); } }
@@ -220,3 +220,17 @@
 .ft-native .elementor-8435 .elementor-element-130bcf8 { isolation: isolate; }
 .ft-native .elementor-8435 .elementor-element-130bcf8::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--ftn-hero-wash); pointer-events: none; }
 .ft-native .elementor-8435 .elementor-element.elementor-element-d0477db .elementor-heading-title { color: var(--ftn-hero-ink); text-shadow: none; }
+
+/* Same light wash on the other photo heroes (About, Contact, Financing). */
+.ft-native .elementor-1879 .elementor-element.elementor-element-7bd87c0.e-con::before,
+.ft-native .elementor-1314 .elementor-element.elementor-element-03569c4.e-con::before,
+.ft-native .elementor-1465 .elementor-element.elementor-element-4e423de4.e-con::before { background-image: var(--ftn-hero-wash); background-color: transparent; opacity: 1; }
+
+/* Phones: the text runs the full width, so the wash is even from top to bottom. */
+@media (max-width: 767px) {
+	.ft-native { --ftn-hero-wash: linear-gradient(180deg, lab(97.0954 -0.662327 -2.14621 / .9) 0%, lab(97.0954 -0.662327 -2.14621 / .82) 100%); }
+}
+
+/* Containers without their own border: keep the border sizes in px, so the overlay always covers the whole box
+ * (a stray copy of the layout file with unitless 0 made the About wash 0px wide). */
+.ft-native .e-con { --border-top-width: 0px; --border-right-width: 0px; --border-bottom-width: 0px; --border-left-width: 0px; }
