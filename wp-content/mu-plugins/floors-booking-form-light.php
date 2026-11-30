@@ -259,19 +259,7 @@ function ft_next_booking_form_light_shortcode($atts = []) {
     if ($places_key && !$places_printed) {
         $places_printed = true;
         ?>
-        <script>
-            if (!window.__ftPlacesScript && !(window.google && window.google.maps && window.google.maps.places)) {
-                window.__ftPlacesScript = true;
-                window.__ftPlacesReady = function () {
-                    window.__ftPlacesLoaded = true;
-                    document.dispatchEvent(new CustomEvent('ft:places:ready'));
-                };
-                var ftBflPlaces = document.createElement('script');
-                ftBflPlaces.async = true;
-                ftBflPlaces.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($places_key); ?>&libraries=places&loading=async&callback=__ftPlacesReady';
-                document.head.appendChild(ftBflPlaces);
-            }
-        </script>
+        <script><?php echo ft_places_loader_js($places_key); // loads Maps on first tap/click/key ?></script>
         <?php
     }
     $phone_sheet = $atts['mobile'] !== 'inline' && function_exists('ft_bfl_mobile_sheet_html');

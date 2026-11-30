@@ -156,19 +156,7 @@ function ft_next_booking_form_products_shortcode($atts) {
     if ($google_places_key && !$places_script_printed) {
         $places_script_printed = true;
         ?>
-        <script>
-            if (!window.__ftPlacesScript) {
-                window.__ftPlacesScript = true;
-                window.__ftPlacesReady = function () {
-                    window.__ftPlacesLoaded = true;
-                    document.dispatchEvent(new CustomEvent('ft:places:ready'));
-                };
-                var s = document.createElement('script');
-                s.async = true;
-                s.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($google_places_key); ?>&libraries=places&loading=async&callback=__ftPlacesReady';
-                document.head.appendChild(s);
-            }
-        </script>
+        <script><?php echo ft_places_loader_js($google_places_key); // loads Maps on first tap/click/key ?></script>
         <?php
     }
     ?>

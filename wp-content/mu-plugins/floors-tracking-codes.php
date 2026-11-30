@@ -113,3 +113,77 @@ function ft_tracking_codes_page() {
     </div>
     <?php
 }
+
+/*
+ * One copy of each tracking loader per page.
+ * The same Google Tag Manager container, Meta Pixel and Google tag are printed by several places (these codes, the
+ * homepage settings, the CRM integration), so pages loaded GTM 3 times and started the Pixel 3 times. This keeps the
+ * first copy of each standard loader (per ID) and removes later identical ones. Anything else, such as conversion
+ * functions, events, CallRail or other IDs, is never touched.
+ */
+add_action('template_redirect', function () {
+    if (is_admin() || wp_doing_ajax() || is_feed() || (defined('REST_REQUEST') && REST_REQUEST) || isset($_GET['elementor-preview'])) {
+        return;
+    }
+    ob_start('ft_tracking_dedupe_html');
+}, 0);
+
+/** The ID a standard tracking loader script loads ('gtm:GTM-X', 'fbq:123', 'gtagjs:AW-1', 'gtagcfg:AW-1'), or ''. */
+function ft_tracking_loader_key($attrs, $body) {
+    $code = trim($body);
+    if ($code === '') {
+        return preg_match('#\bsrc=["\'][^"\']*googletagmanager\.com/gtag/js\?id=([A-Za-z0-9-]+)["\'&]#', $attrs, $m) ? 'gtagjs:' . strtoupper($m[1]) : '';
+    }
+    if (preg_match('#\bsrc=#i', $attrs) || strlen($code) > 900) {
+        return '';
+    }
+    if (strpos($code, 'googletagmanager.com/gtm.js') !== false && preg_match_all('#[\'"](GTM-[A-Z0-9]+)[\'"]#', $code, $m) && count(array_unique($m[1])) === 1) {
+        return 'gtm:' . $m[1][0];
+    }
+    if (strpos($code, 'fbevents.js') !== false && preg_match_all('#fbq\(\s*[\'"]init[\'"]\s*,\s*[\'"](\d+)[\'"]#', $code, $m) && count(array_unique($m[1])) === 1
+        && !preg_match('#fbq\(\s*[\'"]track(Custom)?[\'"]\s*,\s*[\'"](?!PageView[\'"])#', $code)) {
+        return 'fbq:' . $m[1][0];
+    }
+    $flat = preg_replace('#\s+#', '', $code);
+    if (preg_match('#^window\.dataLayer=window\.dataLayer\|\|\[\];functiongtag\(\)\{dataLayer\.push\(arguments\);\}gtag\([\'"]js[\'"],newDate\(\)\);gtag\([\'"]config[\'"],[\'"]([A-Za-z0-9-]+)[\'"](,\{\})?\);$#', $flat, $m)) {
+        return 'gtagcfg:' . strtoupper($m[1]);
+    }
+    return '';
+}
+
+function ft_tracking_dedupe_html($html) {
+    if (!is_string($html) || stripos($html, '<html') === false) {
+        return $html;
+    }
+    $seen = [];
+    $out = preg_replace_callback('#(<!--[^>]{0,80}-->\s*)?<script\b([^>]*)>(.*?)</script>#is', function ($m) use (&$seen) {
+        $key = ft_tracking_loader_key($m[2], $m[3]);
+        if ($key === '') {
+            return $m[0];
+        }
+        if (isset($seen[$key])) {
+            return '<!-- duplicate ' . strtok($key, ':') . ' loader removed -->';
+        }
+        $seen[$key] = true;
+        return $m[0];
+    }, $html);
+    // Same for the no-JavaScript GTM fallback frames.
+    $frames = [];
+    $out = preg_replace_callback('#<noscript>\s*<iframe[^>]+googletagmanager\.com/ns\.html\?id=(GTM-[A-Z0-9]+)[^>]*>\s*</iframe>\s*</noscript>#i', function ($m) use (&$frames) {
+        if (isset($frames[$m[1]])) {
+            return '';
+        }
+        $frames[$m[1]] = true;
+        return $m[0];
+    }, (string) $out);
+    return is_string($out) && $out !== '' ? $out : $html;
+}
+
+/* Connect early to the servers every page needs (photos on S3, Google Tag Manager). */
+add_filter('wp_resource_hints', function ($urls, $type) {
+    if ($type === 'preconnect' && !is_admin()) {
+        $urls[] = 'https://floors-today-media.s3.amazonaws.com';
+        $urls[] = 'https://www.googletagmanager.com';
+    }
+    return $urls;
+}, 10, 2);

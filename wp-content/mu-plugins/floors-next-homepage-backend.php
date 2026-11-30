@@ -1323,8 +1323,7 @@ add_action('template_redirect', function () {
 
     $gplaces_key = sanitize_text_field($settings['google_places_api_key'] ?? '');
     if ($gplaces_key) {
-        $seo_tags .= '<script>window.__ftPlacesScript=true;window.__ftPlacesReady=function(){window.__ftPlacesLoaded=true;document.dispatchEvent(new CustomEvent(\'ft:places:ready\'));};</script>' . "\n";
-        $seo_tags .= '<script async src="https://maps.googleapis.com/maps/api/js?key=' . esc_attr($gplaces_key) . '&libraries=places&loading=async&callback=__ftPlacesReady"></script>' . "\n";
+        $seo_tags .= '<script>' . ft_places_loader_js($gplaces_key) . '</script>' . "\n"; // Maps loads on the first tap/click/key, not with the page
     }
 
     $html = str_replace('</head>', $seo_tags . ft_next_homepage_runtime_bridge($settings) . '</head>', $html);
@@ -1339,6 +1338,39 @@ add_action('template_redirect', function () {
     $html = preg_replace('/<script[^>]*id="ft-home-schema"[^>]*>.*?<\/script>/is', '', $html, 1);
     $html = str_replace('</head>', $schema_script . '</head>', $html);
 
+    // Hero photos: phones (under 640px) show the phone hero, bigger screens the wood-floor hero. Each screen size
+    // preloads only its own photo, at high priority, so the visible hero (the page's largest paint) arrives first.
+    // Only the <head> preload tags change; the React-rendered <body> is left as built (changing it breaks hydration).
+    $html = preg_replace('#<link rel="preload" as="image" href="([^"]*/estimate-hero/phone-hero\.webp)"(?: fetchPriority="high")?/>#',
+        '<link rel="preload" as="image" href="$1" fetchPriority="high" media="(max-width: 639px)"/>', $html, 1);
+    $html = preg_replace('#<link rel="preload" as="image" href="([^"]*/estimate-hero/hero-wood\.webp)"(?: fetchPriority="[a-z]+")?/>#',
+        '<link rel="preload" as="image" href="$1" fetchPriority="high" media="(min-width: 640px)"/>', $html, 1);
+    // Phone hero title: always exactly 2 lines (the title, then the blue highlight). Each part stays on one line and
+    // the font shrinks just enough to fit the screen, so any title text from the settings fits.
+    $title_fit = '<style id="ft-hero-title-fit">@media (max-width:639px){#ft-mobile-hero-heading,#ft-mobile-hero-heading>span{white-space:nowrap}#ft-mobile-hero-heading{overflow:hidden}}</style>'
+        . '<script id="ft-hero-title-fit-js">(function(){function fit(){var h=document.getElementById("ft-mobile-hero-heading");if(!h)return;h.style.fontSize="";'
+        . 'if(!window.matchMedia("(max-width: 639px)").matches)return;var s=parseFloat(getComputedStyle(h).fontSize),min=16;'
+        . 'while(s>min&&h.scrollWidth>h.clientWidth+1){s-=.5;h.style.fontSize=s+"px";}}'
+        . 'function run(){fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);}'
+        . 'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();'
+        . 'window.addEventListener("load",fit);var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(fit,100);});})();</script>';
+    $html = str_replace('</head>', $title_fit . '</head>', $html);
+
+    // Readability fixes that only touch attributes/styles after the page has rendered:
+    // - "Step 1/2/3" badges: dark or white number text, whichever reads better on the badge colour;
+    // - the reviews widget's "more" links get rel="nofollow" (they only expand the review, they are not pages).
+    $html = str_replace('</head>', '<script id="ft-home-polish">(function(){'
+        . 'function lum(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2];}'
+        . 'function run(){document.querySelectorAll("#how-it-works .absolute.top-4.left-4>div").forEach(function(b){var L=lum(getComputedStyle(b).backgroundColor),d=lum("rgb(30,19,17)");'
+        . 'if((L+.05)/(d+.05)>(1.05)/(L+.05))b.style.setProperty("color","#1e1311","important");});'
+        . 'document.querySelectorAll("a.more-or-less:not([rel])").forEach(function(a){a.setAttribute("rel","nofollow");});}'
+        . 'var mo=new MutationObserver(function(){run();});'
+        . 'function start(){run();mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();},20000);}'
+        . 'function later(){setTimeout(start,600);}'
+        . 'if(document.readyState==="complete")later();else window.addEventListener("load",later);})();</script></head>', $html);
+
+    // Connect early to the servers every visit needs (photos on S3, Google Tag Manager).
+    $html = preg_replace('/<head(\s[^>]*)?>/i', '$0<link rel="preconnect" href="https://floors-today-media.s3.amazonaws.com"><link rel="preconnect" href="https://www.googletagmanager.com">', $html, 1);
 
     // Settings and static markup can contain URLs saved before the site moved.
     $html = ft_next_homepage_normalize_static_html($html);
@@ -1354,7 +1386,7 @@ add_action('template_redirect', function () {
         $gtm_head = "\n" . '<!-- Google Tag Manager -->' . "\n"
             . '<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':'
             . 'new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],'
-            . 'j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src='
+            . 'j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.id=\'ft-gtm-script\';j.src='
             . '\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);'
             . '})(window,document,\'script\',\'dataLayer\',\'' . esc_js($gtm_id) . '\');</script>' . "\n"
             . '<!-- End Google Tag Manager -->' . "\n";
@@ -5203,6 +5235,7 @@ function ft_next_newsletter_cta_shortcode( $atts = [] ) {
                 font-family: inherit;
                 --ft-ncta-primary: <?php echo esc_attr($primary_color); ?>;
                 --ft-ncta-secondary: <?php echo esc_attr($secondary_color); ?>;
+                --ft-ncta-secondary-text: <?php echo esc_attr(function_exists("ft_readable_text_on") ? ft_readable_text_on($secondary_color) : "#fff"); ?>;
             }
             .ft-ncta-inner {
                 width: min(100% - 32px, 1200px);
@@ -5397,7 +5430,7 @@ function ft_next_newsletter_cta_shortcode( $atts = [] ) {
                 border: none !important;
                 border-radius: 999px !important;
                 background: var(--ft-ncta-secondary) !important;
-                color: #fff !important;
+                color: var(--ft-ncta-secondary-text, #fff) !important;
                 font-family: inherit;
                 font-size: 15px !important;
                 font-weight: 700 !important;
@@ -5570,7 +5603,7 @@ function ft_next_newsletter_cta_shortcode( $atts = [] ) {
                     border: none !important;
                     border-radius: 999px !important;
                     background: var(--ft-ncta-secondary) !important;
-                    color: #fff !important;
+                    color: var(--ft-ncta-secondary-text, #fff) !important;
                     font-family: inherit;
                     font-size: 17px !important;
                     font-weight: 700 !important;
@@ -6267,19 +6300,7 @@ function ft_next_booking_form_shortcode() {
     if ($google_places_key && !$places_script_printed) {
         $places_script_printed = true;
         ?>
-        <script>
-            if (!window.__ftPlacesScript) {
-                window.__ftPlacesScript = true;
-                window.__ftPlacesReady = function () {
-                    window.__ftPlacesLoaded = true;
-                    document.dispatchEvent(new CustomEvent('ft:places:ready'));
-                };
-                var s = document.createElement('script');
-                s.async = true;
-                s.src = 'https://maps.googleapis.com/maps/api/js?key=<?php echo esc_js($google_places_key); ?>&libraries=places&loading=async&callback=__ftPlacesReady';
-                document.head.appendChild(s);
-            }
-        </script>
+        <script><?php echo ft_places_loader_js($google_places_key); // loads Maps on first tap/click/key ?></script>
         <?php
     }
     ?>
