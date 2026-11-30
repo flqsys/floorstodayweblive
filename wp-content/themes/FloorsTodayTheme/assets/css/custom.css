@@ -116,16 +116,6 @@
   display: none;
 }
 
-/* Hide the parent theme card in Appearance > Themes while keeping updates enabled. */
-body.themes-php .theme[data-slug="hello-elementor"] {
-  display: none !important;
-}
-
-/* Hide the child-theme parent notice in the active theme details popup. */
-body.themes-php .theme-overlay .parent-theme {
-  display: none !important;
-}
-
 /* Admin Menu Editor can retain a stale WordPress count; use our unread badge only. */
 #adminmenu #toplevel_page_ft-inbox .awaiting-mod {
   display: none !important;

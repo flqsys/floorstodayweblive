@@ -34,8 +34,8 @@ add_action('admin_enqueue_scripts', 'ft_enqueue_custom_styles');
 // Keep public WordPress pages readable without loading admin cleanup CSS on the frontend.
 function ft_enqueue_frontend_styles() {
     $css = '
-        body:not(.elementor-template-canvas) .site-header,
-        body:not(.elementor-template-canvas) .site-footer {
+        body .site-header,
+        body .site-footer {
             display: block !important;
             visibility: visible !important;
             opacity: 1 !important;
@@ -44,17 +44,17 @@ function ft_enqueue_frontend_styles() {
             color: #111827;
         }
 
-        body:not(.elementor-template-canvas) .site-header {
+        body .site-header {
             border-bottom: 1px solid #e5e7eb;
             box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
         }
 
-        body:not(.elementor-template-canvas) .site-footer {
+        body .site-footer {
             border-top: 1px solid #e5e7eb;
         }
 
-        body:not(.elementor-template-canvas) .site-header .header-inner,
-        body:not(.elementor-template-canvas) .site-footer .footer-inner {
+        body .site-header .header-inner,
+        body .site-footer .footer-inner {
             display: flex !important;
             align-items: center;
             justify-content: space-between;
@@ -64,8 +64,8 @@ function ft_enqueue_frontend_styles() {
             gap: 24px;
         }
 
-        body:not(.elementor-template-canvas) .site-header .custom-logo,
-        body:not(.elementor-template-canvas) .site-footer .custom-logo {
+        body .site-header .custom-logo,
+        body .site-footer .custom-logo {
             display: block;
             width: auto;
             max-width: 220px;
@@ -74,25 +74,25 @@ function ft_enqueue_frontend_styles() {
             object-fit: contain;
         }
 
-        body:not(.elementor-template-canvas) .site-footer .copyright p {
+        body .site-footer .copyright p {
             margin: 0;
             color: #4b5563;
             font-size: 15px;
         }
 
-        body:not(.elementor-template-canvas) .site-main,
+        body .site-main,
         .page-content {
             width: 100%;
         }
 
-body.elementor-page:not(.elementor-template-canvas) .site-main {
+body.ft-full-width .site-main {
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-body:not(.elementor-page):not(.elementor-template-canvas) .site-main {
+body:not(.ft-full-width) .site-main {
     max-width: 1180px;
     margin: 0 auto;
     padding: 48px 24px 72px;
@@ -110,50 +110,6 @@ body:not(.elementor-page):not(.elementor-template-canvas) .site-main {
             line-height: 1.05;
         }
 
-        .ft-checkout-page {
-            max-width: 880px;
-            margin: 0;
-            padding: 36px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #fff;
-            box-shadow: 0 18px 40px rgba(17, 24, 39, 0.08);
-        }
-
-        .ft-checkout-page h1 {
-            margin: 0 0 14px;
-            color: #111827;
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: clamp(30px, 4vw, 46px);
-            line-height: 1.08;
-        }
-
-        .ft-checkout-page p {
-            max-width: 680px;
-            margin: 0 0 28px;
-            color: #4b5563;
-            font-size: 18px;
-            line-height: 1.65;
-        }
-
-        .ft-checkout-page .wp-block-buttons {
-            gap: 14px;
-        }
-
-        .ft-checkout-page .wp-block-button__link {
-            border-radius: 6px;
-            background: #1e66ac;
-            color: #fff;
-            font-weight: 700;
-            text-decoration: none;
-        }
-
-        .ft-checkout-page .is-style-outline .wp-block-button__link {
-            border: 1px solid #1e66ac;
-            background: transparent;
-            color: #1e66ac;
-        }
-
         @media (min-width: 768px) {
             html,
             html body.admin-bar {
@@ -169,23 +125,19 @@ body:not(.elementor-page):not(.elementor-template-canvas) .site-main {
             }
         }
         @media (max-width: 767px) {
-            body:not(.elementor-template-canvas) .site-header .header-inner,
-            body:not(.elementor-template-canvas) .site-footer .footer-inner {
+            body .site-header .header-inner,
+            body .site-footer .footer-inner {
                 padding: 14px 16px;
             }
 
-            body:not(.elementor-template-canvas) .site-header .custom-logo,
-            body:not(.elementor-template-canvas) .site-footer .custom-logo {
+            body .site-header .custom-logo,
+            body .site-footer .custom-logo {
                 max-width: 180px;
                 max-height: 52px;
             }
 
-            body:not(.elementor-template-canvas) .site-main {
+            body .site-main {
                 padding: 32px 16px 56px;
-            }
-
-            .ft-checkout-page {
-                padding: 24px 18px;
             }
         }
     ';
@@ -197,28 +149,18 @@ body:not(.elementor-page):not(.elementor-template-canvas) .site-main {
 
 add_action('wp_enqueue_scripts', 'ft_enqueue_frontend_styles');
 
-// Use the same theme header/footer across the frontend, except 404 and Elementor Canvas.
-function ft_is_elementor_edit_context() {
-    if (is_admin() || wp_doing_ajax()) {
-        return true;
+// Pages built full width (the old builder pages) get the ft-full-width class, so .site-main spans the screen.
+add_filter('body_class', function ($classes) {
+    if (is_singular() && get_post_meta(get_queried_object_id(), '_elementor_edit_mode', true) === 'builder') {
+        $classes[] = 'ft-full-width';
     }
 
-    if (isset($_GET['elementor-preview'])) {
-        return true;
-    }
+    return $classes;
+});
 
-    if (is_singular('elementor_library')) {
-        return true;
-    }
-
-    return (
-        class_exists('\Elementor\Plugin') &&
-        isset(\Elementor\Plugin::$instance->editor) &&
-        \Elementor\Plugin::$instance->editor->is_edit_mode()
-    );
-}
-
-function ft_uses_elementor_canvas_template() {
+// Full-screen pages (Booking, Newsletter, Thank-you...): no site header or footer.
+// The template names are the values saved on those pages.
+function ft_is_full_screen_page() {
     if (!is_singular()) {
         return false;
     }
@@ -232,8 +174,9 @@ function ft_uses_elementor_canvas_template() {
     ], true);
 }
 
+// Use the same theme header/footer across the frontend, except the homepage, 404 and full-screen pages.
 function ft_should_show_global_header_footer() {
-    if (ft_is_elementor_edit_context() || is_404() || ft_uses_elementor_canvas_template()) {
+    if (is_admin() || wp_doing_ajax() || is_404() || ft_is_full_screen_page()) {
         return false;
     }
 
@@ -245,33 +188,39 @@ function ft_should_show_global_header_footer() {
         return false;
     }
 
-    return true;
+    return (bool) apply_filters('ft_show_global_header_footer', true);
 }
 
-add_filter('hello_elementor_header_footer', 'ft_should_show_global_header_footer', 20);
+add_filter('hello_elementor_header_footer', 'ft_should_show_global_header_footer', 20); // the theme's own header/footer switch
 
+/*
+ * Only while the Elementor plugin is still active (live still uses it for pages).
+ * Does nothing once Elementor is deactivated; delete this block then.
+ */
 add_action('wp', function () {
-    if (!ft_should_show_global_header_footer() || !function_exists('elementor_theme_do_location')) {
+    if (!did_action('elementor/loaded')) {
         return;
     }
 
-    add_filter('elementor/theme/get_location_templates/template_id', function ($template_id, $location) {
-        if (in_array($location, ['header', 'footer'], true)) {
-            return 0;
+    // No site header/footer inside the Elementor editor and its templates.
+    add_filter('ft_show_global_header_footer', function ($show) {
+        if (isset($_GET['elementor-preview']) || is_singular('elementor_library')) {
+            return false;
+        }
+        if (class_exists('\Elementor\Plugin') && isset(\Elementor\Plugin::$instance->editor) && \Elementor\Plugin::$instance->editor->is_edit_mode()) {
+            return false;
         }
 
-        return $template_id;
-    }, 20, 2);
+        return $show;
+    });
+
+    // Keep the theme's header/footer instead of Elementor's header/footer templates.
+    if (ft_should_show_global_header_footer()) {
+        add_filter('elementor/theme/get_location_templates/template_id', function ($template_id, $location) {
+            return in_array($location, ['header', 'footer'], true) ? 0 : $template_id;
+        }, 20, 2);
+    }
 });
-
-// Hide WooCommerce marketing menu.
-function wc_hide_marketing_woocommerce_menus() {
-    remove_menu_page('woocommerce-marketing');
-    remove_submenu_page('woocommerce-marketing', 'admin.php?page=wc-admin&path=/marketing');
-    remove_submenu_page('woocommerce-marketing', 'edit.php?post_type=shop_coupon');
-}
-
-add_action('admin_menu', 'wc_hide_marketing_woocommerce_menus', 999);
 
 // Disable comments support in admin.
 add_action('admin_init', function () {
@@ -554,7 +503,7 @@ function itech_product_specifications_shortcode($atts)
         '-',
     ];
 
-    // Same field/condition the Elementor "Natural Colour Variation" alert
+    // Same field/condition as the "Natural Colour Variation" alert
     // uses (#natural, see floors-natural-colour-variation.php) - the "!"
     // icon next to Species is the same notice surfaced inline here, so it
     // should only appear under the same condition. Matched by first letter
