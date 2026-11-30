@@ -61,8 +61,28 @@
     }
   }
 
+  /* ---------- Hero: on phones every "#estimate" link opens the slide-up form ---------- */
+  function initEstimateLinks() {
+    var phone = window.matchMedia('(max-width: 639.98px)');
+    function opener() { return document.querySelector('[data-ft-home-sheet-open]'); }
+    document.addEventListener('click', function (e) {
+      if (!phone.matches) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || !/#estimate$/.test(a.getAttribute('href') || '')) return;
+      var b = opener();
+      if (!b) return;
+      e.preventDefault();
+      b.click();
+    }, true);
+    if (phone.matches && location.hash === '#estimate') {
+      var b = opener();
+      if (b) setTimeout(function () { b.click(); }, 0);
+    }
+  }
+
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   ready(function () {
     initHeader();
+    initEstimateLinks();
   });
 })();

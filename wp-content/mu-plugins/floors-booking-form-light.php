@@ -52,6 +52,11 @@ function ft_next_booking_form_light_shortcode($atts = []) {
         // Confirm). mobile="inline" shows the 3-step form on phones instead.
         'mobile'        => 'sheet',
         'button'        => '',
+        // Lead source sent to the inbox/CRM; empty keeps this form's own names (the native homepage sends the homepage's).
+        'source'        => '',
+        'source_mobile' => '',
+        // First-step button label while nothing is picked yet (the homepage form shows "Book Now"); empty = "Continue".
+        'start_label'   => '',
     ], $atts, 'floors_booking_form_light');
 
     $settings       = function_exists('ft_next_homepage_settings') ? ft_next_homepage_settings() : [];
@@ -268,7 +273,9 @@ function ft_next_booking_form_light_shortcode($atts = []) {
     <div class="ft-bfl" id="<?php echo esc_attr($id); ?>"
          data-endpoint="<?php echo esc_url($endpoint); ?>"
          data-redirect="<?php echo esc_url($redirect); ?>"
-         data-preset-floor="<?php echo esc_attr($preset_floor); ?>">
+         data-preset-floor="<?php echo esc_attr($preset_floor); ?>"
+         data-source="<?php echo esc_attr($atts['source'] !== '' ? $atts['source'] : 'WordPress light booking form shortcode'); ?>"
+         data-start-label="<?php echo esc_attr($atts['start_label']); ?>">
         <?php if ($atts['header'] !== 'no') : ?>
             <div class="ft-bfl__head">
                 <h2><?php echo esc_html($atts['title']); ?></h2>
@@ -424,7 +431,7 @@ function ft_next_booking_form_light_shortcode($atts = []) {
             <div class="ft-bfl__actions">
                 <div class="ft-bfl__row">
                     <button type="button" class="ft-bfl__back" aria-label="Previous step" hidden><?php echo ft_bfl_icon('left'); ?></button>
-                    <button type="submit" class="ft-bfl__submit"><span class="ft-bfl__submit-text">Continue</span><?php echo ft_bfl_icon('right'); ?></button>
+                    <button type="submit" class="ft-bfl__submit"><span class="ft-bfl__submit-text"><?php echo esc_html($atts['start_label'] !== '' ? $atts['start_label'] : 'Continue'); ?></span><?php echo ft_bfl_icon('right'); ?></button>
                 </div>
                 <div class="ft-bfl__foot">
                     <span><?php echo ft_bfl_icon('lock'); ?>No obligation. We never share your details.</span>
@@ -503,14 +510,20 @@ function ft_next_booking_form_light_shortcode($atts = []) {
                 if (i === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
             });
             back.hidden = step === 0;
-            submitText.textContent = step < 2 ? 'Continue' : 'Book Your Appointment';
+            label();
             if (step === 1) attachPlaces();
+        }
+        // Same labels as the homepage form: optional start label on step 1 until something is picked.
+        function label() {
+            var start = root.dataset.startLabel;
+            submitText.textContent = (state.step === 0 && start && !state.property && !state.floor) ? start : (state.step < 2 ? 'Continue' : 'Book Your Appointment');
         }
 
         function pick(groupSel, key, btn) {
             root.querySelectorAll(groupSel + ' .ft-bfl__tile').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
             state[key] = btn.getAttribute('data-value');
             setError(key === 'property' ? 'property' : 'floors', '');
+            if (!state.pending) label();
         }
         root.querySelectorAll('[data-group="property"] .ft-bfl__tile').forEach(function (b) {
             b.addEventListener('click', function () { pick('[data-group="property"]', 'property', b); });
@@ -638,7 +651,7 @@ function ft_next_booking_form_light_shortcode($atts = []) {
                 startTime: val('startTime'),
                 preferredVisitTime: val('preferredVisitTime'),
                 ftInboxTrap: form.elements.ftInboxTrap.value,
-                source: 'WordPress light booking form shortcode',
+                source: root.dataset.source || 'WordPress light booking form shortcode',
                 pageUrl: window.location.href,
                 devicePlatform: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile / Tablet' : 'Desktop',
                 privacyConsent: form.elements.privacyConsent.checked,

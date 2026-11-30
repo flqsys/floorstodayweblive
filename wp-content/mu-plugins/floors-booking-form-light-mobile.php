@@ -167,7 +167,7 @@ function ft_bfl_mobile_sheet_html($id, $settings, $atts) {
                 <button type="button" class="ft-bflm-close" data-bflm-close aria-label="Close">&times;</button>
             </div>
             <div class="ft-bflm-body">
-                <div class="ft-bfl" data-endpoint="<?php echo esc_url(rest_url('floors-today/v1/inbox-leads')); ?>" data-redirect="<?php echo esc_url((string) ($inbox_settings['booking_form_redirect_url'] ?? '')); ?>" data-source="<?php echo esc_attr(FT_BFL_MOBILE_SOURCE); ?>" id="<?php echo esc_attr($sheet_id); ?>-root">
+                <div class="ft-bfl" data-endpoint="<?php echo esc_url(rest_url('floors-today/v1/inbox-leads')); ?>" data-redirect="<?php echo esc_url((string) ($inbox_settings['booking_form_redirect_url'] ?? '')); ?>" data-source="<?php echo esc_attr(!empty($atts['source_mobile']) ? $atts['source_mobile'] : FT_BFL_MOBILE_SOURCE); ?>" id="<?php echo esc_attr($sheet_id); ?>-root">
                     <form class="ft-bflm-form" novalidate>
                         <div class="ft-bfl__trap" aria-hidden="true">
                             <label>Leave this field empty <input name="ftInboxTrap" type="text" tabindex="-1" autocomplete="new-password"></label>
