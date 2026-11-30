@@ -1226,7 +1226,9 @@ add_action('template_redirect', function () {
 
     // Native homepage (theme template, Appearance > Native Pages > Homepage): the page body is built by the theme and
     // then gets exactly the same head tags, tracking and scripts below as the Next export.
-    $ft_native_home = function_exists('ft_native_current') && ft_native_current() === 'home' && function_exists('ft_native_home_html');
+    // Only the "estimate form" hero layout is built natively; the classic hero layout keeps using the Next export.
+    $ft_native_home = function_exists('ft_native_current') && ft_native_current() === 'home' && function_exists('ft_native_home_html')
+        && ((ft_next_homepage_settings()['hero_variant'] ?? '') === 'estimate');
 
     $homepage_file = trailingslashit(ABSPATH) . 'public/index.html';
 
