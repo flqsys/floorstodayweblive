@@ -1356,16 +1356,28 @@ add_action('template_redirect', function () {
         . 'window.addEventListener("load",fit);var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(fit,100);});})();</script>';
     $html = str_replace('</head>', $title_fit . '</head>', $html);
 
-    // Readability fixes that only touch attributes/styles after the page has rendered:
-    // - "Step 1/2/3" badges: dark or white number text, whichever reads better on the badge colour;
+    // Readability fixes that only touch styles/attributes after the page has rendered (never the React markup):
+    // - any text whose contrast with its solid background is below WCAG AA (4.5:1, or 3:1 for large text) gets
+    //   dark (#1e1311) or white text, whichever reads better - e.g. white text on the gold buttons. Text over photos
+    //   is left alone. Runs in small idle-time batches so it never blocks the page.
     // - the reviews widget's "more" links get rel="nofollow" (they only expand the review, they are not pages).
     $html = str_replace('</head>', '<script id="ft-home-polish">(function(){'
-        . 'function lum(c){var m=c.match(/[\d.]+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2];}'
-        . 'function run(){document.querySelectorAll("#how-it-works .absolute.top-4.left-4>div").forEach(function(b){var L=lum(getComputedStyle(b).backgroundColor),d=lum("rgb(30,19,17)");'
-        . 'if((L+.05)/(d+.05)>(1.05)/(L+.05))b.style.setProperty("color","#1e1311","important");});'
-        . 'document.querySelectorAll("a.more-or-less:not([rel])").forEach(function(a){a.setAttribute("rel","nofollow");});}'
-        . 'var mo=new MutationObserver(function(){run();});'
-        . 'function start(){run();mo.observe(document.body,{childList:true,subtree:true});setTimeout(function(){mo.disconnect();},20000);}'
+        . 'var cv=document.createElement("canvas");cv.width=cv.height=1;var cx=cv.getContext("2d",{willReadFrequently:true});'
+        . 'function rgba(c){cx.clearRect(0,0,1,1);cx.fillStyle="#000";cx.fillStyle=c;cx.fillRect(0,0,1,1);var d=cx.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255];}'
+        . 'function lum(p){var v=p.slice(0,3).map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2];}'
+        . 'function ratio(a,b){var x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);}'
+        . 'var DARK=[30,19,17,1],WHITE=[255,255,255,1];'
+        . 'function bgOf(e){for(var p=e;p&&p.nodeType===1;p=p.parentElement){var s=getComputedStyle(p);if(s.backgroundImage!=="none")return null;var b=rgba(s.backgroundColor);if(b[3]>.98)return b;}return WHITE;}'
+        . 'function hasText(e){for(var n=e.firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.textContent.trim())return true;return false;}'
+        . 'function fix(e){if(!hasText(e)||e.closest("#chatbot-container,svg"))return;var s=getComputedStyle(e);if(s.visibility==="hidden"||s.display==="none")return;'
+        . 'var bg=bgOf(e);if(!bg)return;var f=rgba(s.color),a=f[3],m=[f[0]*a+bg[0]*(1-a),f[1]*a+bg[1]*(1-a),f[2]*a+bg[2]*(1-a)];'
+        . 'var fs=parseFloat(s.fontSize),need=(fs>=24||(fs>=18.66&&+s.fontWeight>=700))?3:4.5;if(ratio(m,bg)>=need)return;'
+        . 'var c=ratio(DARK,bg)>=ratio(WHITE,bg)?DARK:WHITE;if(ratio(c,bg)>=need)e.style.setProperty("color",c===DARK?"#1e1311":"#ffffff","important");}'
+        . 'function scan(){var all=[].slice.call(document.body.querySelectorAll("*")),i=0;'
+        . 'function step(dl){var t=Date.now();while(i<all.length&&Date.now()-t<8){fix(all[i++]);}if(i<all.length)(window.requestIdleCallback||setTimeout)(step);}step();}'
+        . 'function links(){document.querySelectorAll("a.more-or-less:not([rel])").forEach(function(a){a.setAttribute("rel","nofollow");});}'
+        . 'var mo=new MutationObserver(links);'
+        . 'function start(){links();scan();mo.observe(document.body,{childList:true,subtree:true});setTimeout(scan,5000);setTimeout(function(){mo.disconnect();},20000);}'
         . 'function later(){setTimeout(start,600);}'
         . 'if(document.readyState==="complete")later();else window.addEventListener("load",later);})();</script></head>', $html);
 
