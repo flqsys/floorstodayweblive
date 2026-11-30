@@ -209,3 +209,14 @@
  * (the hover shadow stayed). Same here. */
 .ft-native a.ft-pf__card { box-shadow: none; }
 .ft-native a.ft-pf__card:hover { box-shadow: 0 20px 45px rgba(15, 23, 42, .16); }
+
+/* Light heroes, same as the homepage hero: a near-white wash over the photo (strong on the left, light on the right),
+ * near-black titles and dark grey text. Category pages and the Blog page. */
+.ft-native { --ftn-hero-wash: linear-gradient(to right, lab(97.0954 -0.662327 -2.14621 / .9) 0%, lab(97.0954 -0.662327 -2.14621 / .7) 50%, lab(97.0954 -0.662327 -2.14621 / .2) 100%); --ftn-hero-ink: lab(7.06611 5.79541 3.33123); --ftn-hero-text: oklab(.2 .0173205 .01 / .85); }
+.ft-native .ftn-hero::before { background-image: var(--ftn-hero-wash); opacity: 1; }
+.ft-native .ftn-category .ftn-hero__title { color: var(--ftn-hero-ink); }
+.ft-native .ftn-hero__desc, .ft-native .ftn-hero__desc p, .ft-native .ftn-hero__desc strong { color: var(--ftn-hero-text); }
+.ft-native .ftn-category .ftn-hero__explore { color: var(--ftn-hero-ink); }
+.ft-native .elementor-8435 .elementor-element-130bcf8 { isolation: isolate; }
+.ft-native .elementor-8435 .elementor-element-130bcf8::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--ftn-hero-wash); pointer-events: none; }
+.ft-native .elementor-8435 .elementor-element.elementor-element-d0477db .elementor-heading-title { color: var(--ftn-hero-ink); text-shadow: none; }
