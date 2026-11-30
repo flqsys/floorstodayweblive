@@ -231,6 +231,16 @@
 	.ft-native { --ftn-hero-wash: linear-gradient(180deg, lab(97.0954 -0.662327 -2.14621 / .9) 0%, lab(97.0954 -0.662327 -2.14621 / .82) 100%); }
 }
 
-/* Containers without their own border: keep the border sizes in px, so the overlay always covers the whole box
- * (a stray copy of the layout file with unitless 0 made the About wash 0px wide). */
-.ft-native .e-con { --border-top-width: 0px; --border-right-width: 0px; --border-bottom-width: 0px; --border-left-width: 0px; }
+
+/* Shop hero: the same light wash over its photo. */
+.ft-native .ftn-shop__hero { position: relative; isolation: isolate; }
+.ft-native .ftn-shop__hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--ftn-hero-wash); pointer-events: none; }
+
+/* The live server's PageSpeed module rewrites "0px" to "0" inside CSS variables, which makes the layout's
+ * calc(0px - var(--border-left-width)) sizing invalid, so photo overlays end up 0px wide. Size them without the variables. */
+.ft-native .e-con::before,
+.ft-native .e-con > .elementor-background-slideshow::before,
+.ft-native .e-con > .elementor-motion-effects-container > .elementor-motion-effects-layer::before,
+.ft-native :is(.e-con, .e-con > .e-con-inner) > .elementor-background-video-container::before,
+.ft-native .e-con > .elementor-background-slideshow,
+.ft-native :is(.e-con, .e-con > .e-con-inner) > .elementor-background-video-container { top: 0; left: 0; width: 100%; height: 100%; }
