@@ -1420,6 +1420,12 @@ add_action('template_redirect', function () {
         $html = preg_replace('/<head(\s[^>]*)?>/i', '$0' . str_replace('$', '\\$', $google_ads_head), $html, 1);
     }
 
+    // Third-party script gate goes first in <head> (see floors-places-loader.php): outside services load on the
+    // first interaction or 8s after load.
+    if (function_exists('ft_third_party_gate_js')) {
+        $html = preg_replace('/<head(\s[^>]*)?>/i', '$0' . str_replace('$', '\\$', '<script id="ft-gate">' . ft_third_party_gate_js() . '</script>'), $html, 1);
+    }
+
     status_header(200);
     nocache_headers();
     header('Content-Type: text/html; charset=' . get_bloginfo('charset'));

@@ -48,3 +48,56 @@ function ft_readable_text_on($hex, $dark = '#1e1311', $light = '#ffffff') {
     $ratio = function ($a, $b) { return (max($a, $b) + 0.05) / (min($a, $b) + 0.05); };
     return $ratio($bg, $lum($dark)) >= $ratio($bg, $lum($light)) ? $dark : $light;
 }
+
+/*
+ * Third-party script gate (speed).
+ * Tag managers, pixels, the chat widget and other outside services load their heavy files on the visitor's first
+ * scroll, tap, click or key press, or 8 seconds after the page has loaded, whichever comes first. The small inline
+ * tracking stubs (dataLayer, gtag(), fbq()) still run straight away and queue every event, so nothing is lost; only
+ * visitors who leave within ~8 seconds without scrolling or touching the page are not counted. CallRail is NOT delayed
+ * (it swaps the phone number). Printed as the first thing in <head> on every page.
+ */
+function ft_third_party_gate_hosts() {
+    return 'googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|app\.floorstoday\.ca/modules/chatbot|connectxmedia\.com|moregoodreviews\.com|openai\.com';
+}
+
+function ft_third_party_gate_js() {
+    return '(function(){if(window.__ftGate)return;window.__ftGate=1;'
+        . 'var re=new RegExp(' . wp_json_encode(ft_third_party_gate_hosts()) . '),q=[],go=false;'
+        . 'var ap=Node.prototype.appendChild,ib=Node.prototype.insertBefore,ev=["pointerdown","keydown","touchstart","scroll","wheel","mousemove"];'
+        . 'function hold(el){return !go&&el&&el.tagName==="SCRIPT"&&el.src&&re.test(el.src);}'
+        // Keep a same-id placeholder so "is it already on the page?" checks still see it (no second copy).
+        . 'function park(parent,el,ref){var p=null;if(el.id){p=document.createElement("script");p.type="text/ft-held";p.id=el.id;ib.call(parent,p,ref&&ref.parentNode===parent?ref:null);}q.push({parent:parent,el:el,ref:ref,p:p});return el;}'
+        . 'Node.prototype.appendChild=function(el){return hold(el)?park(this,el,null):ap.apply(this,arguments);};'
+        . 'Node.prototype.insertBefore=function(el,ref){return hold(el)?park(this,el,ref):ib.apply(this,arguments);};'
+        . 'function release(){if(go)return;go=true;ev.forEach(function(e){window.removeEventListener(e,release,true);});'
+        . 'q.forEach(function(it){var r=it.ref&&it.ref.parentNode===it.parent?it.ref:null;if(it.p&&it.p.parentNode){r=it.p;}ib.call(it.parent,it.el,r);if(it.p&&it.p.parentNode)it.p.parentNode.removeChild(it.p);});q=[];'
+        . 'document.querySelectorAll("script[type=\\"text/ft-delayed\\"]").forEach(function(o){var s=document.createElement("script");'
+        . 'for(var i=0;i<o.attributes.length;i++){var a=o.attributes[i];if(a.name!=="type"&&a.name!=="data-ft-src")s.setAttribute(a.name,a.value);}'
+        . 's.src=o.getAttribute("data-ft-src");if(!o.hasAttribute("defer")&&!o.hasAttribute("async"))s.async=false;o.parentNode.replaceChild(s,o);});}'
+        . 'window.ftReleaseScripts=release;'
+        . 'ev.forEach(function(e){window.addEventListener(e,release,{capture:true,passive:true});});'
+        . 'function timer(){setTimeout(release,8000);}if(document.readyState==="complete")timer();else window.addEventListener("load",timer);'
+        . '})();';
+}
+
+/* WordPress pages: the gate first in <head>. */
+add_action('wp_head', function () {
+    if (is_admin()) {
+        return;
+    }
+    echo '<script id="ft-gate">' . ft_third_party_gate_js() . "</script>\n";
+}, -10000);
+
+/* Static <script src> tags from those services in the page HTML wait for the gate too (CallRail excluded). */
+function ft_third_party_gate_html($html) {
+    $re = '#<script\b([^>]*?)\bsrc=(["\'])((?:https?:)?//[^"\']*(?:' . ft_third_party_gate_hosts() . ')[^"\']*)\2([^>]*)>\s*</script>#i';
+    return preg_replace_callback($re, function ($m) {
+        $attrs = $m[1] . $m[4];
+        if (preg_match('#\btype=(["\'])(?!text/javascript|module|application/javascript)#i', $attrs)) {
+            return $m[0];
+        }
+        $attrs = preg_replace('#\btype=(["\'])[^"\']*\1#i', '', $attrs);
+        return '<script type="text/ft-delayed" data-ft-src=' . $m[2] . $m[3] . $m[2] . $attrs . '></script>';
+    }, $html);
+}

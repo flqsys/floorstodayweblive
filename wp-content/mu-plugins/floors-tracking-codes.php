@@ -176,6 +176,9 @@ function ft_tracking_dedupe_html($html) {
         $frames[$m[1]] = true;
         return $m[0];
     }, (string) $out);
+    if (is_string($out) && function_exists('ft_third_party_gate_html')) {
+        $out = ft_third_party_gate_html($out); // outside services wait for the first interaction (floors-places-loader.php)
+    }
     return is_string($out) && $out !== '' ? $out : $html;
 }
 
