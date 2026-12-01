@@ -81,7 +81,7 @@ body.login .button.wp-hide-pw{height:52px;width:52px;min-width:0;top:0;right:2px
 body.login .button.wp-hide-pw:focus{box-shadow:none;color:var(--ftl-primary)}
 body.login .button.wp-hide-pw .dashicons{top:.8rem}
 /* Remember me: a switch instead of a square box */
-body.login .forgetmenot{float:none;margin:0 0 24px;display:flex;align-items:center}
+body.login form .forgetmenot{float:none;margin:6px 0 30px;display:flex;align-items:center}
 body.login .forgetmenot label{font-weight:500;color:#475569;margin:0;display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
 body.login .forgetmenot input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:40px;height:22px;min-width:40px;margin:0;border:0;border-radius:999px;background:#cbd5e1;box-shadow:none;cursor:pointer;transition:background .2s}
 body.login .forgetmenot input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;margin:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s;float:none}
@@ -89,6 +89,7 @@ body.login .forgetmenot input[type=checkbox]:checked{background:var(--ftl-primar
 body.login .forgetmenot input[type=checkbox]:checked::before{content:"";transform:translateX(18px)}
 body.login .forgetmenot input[type=checkbox]:focus-visible{outline:2px solid var(--ftl-primary);outline-offset:3px}
 body.login .submit{float:none;clear:both;padding:0;margin:0}
+body.login #loginform p.submit{margin-top:26px}
 body.login .button-primary,body.login .button.button-primary.button-large{float:none;display:block;width:100%;min-height:54px;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.01em;border-radius:999px;border:0;background:linear-gradient(135deg,var(--ftl-primary),color-mix(in srgb,var(--ftl-primary) 72%,#0b1b3a));color:#fff;text-shadow:none;box-shadow:0 12px 26px -10px color-mix(in srgb,var(--ftl-primary) 75%,transparent);transition:filter .15s,transform .05s,box-shadow .15s}
 body.login .button-primary:hover{filter:brightness(1.08)}
 body.login .button-primary:active{transform:translateY(1px)}
