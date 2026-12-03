@@ -10,7 +10,10 @@
 # updated only through this script.
 #
 # Usage (from next-homepage-src/):
-#   ./scripts/deploy-live.ps1
+#   ./scripts/deploy-live.ps1               build, deploy and verify
+#   ./scripts/deploy-live.ps1 -VerifyOnly   only check the live site, no deploy
+
+param([switch]$VerifyOnly)
 
 $ErrorActionPreference = "Stop"
 
@@ -48,6 +51,58 @@ function Restore-LocalEnv {
         Move-Item -Force $envLocalBackup $envLocalFile
         Write-Host "Restored local .env.local"
     }
+}
+
+# Checks the live site after a deploy. The homepage (/) may be served either
+# by this Next build (public/index.html via the mu-plugin) or by the theme's
+# own native homepage (FloorsTodayTheme/native) - since Dec 2026 it's the
+# theme. So the Next build is always checked where it is actually deployed,
+# /public/index.html, and the homepage is only checked for loading and for
+# leaked local paths. Run on its own with:  ./scripts/deploy-live.ps1 -VerifyOnly
+function Test-LiveDeploy {
+    param([string]$LocalBasePath)
+
+    $homePage = Invoke-WebRequest -Uri "https://floorstoday.ca/" -UseBasicParsing
+    if ($homePage.StatusCode -ne 200) {
+        throw "Live homepage did not return 200 after deploy (got $($homePage.StatusCode))"
+    }
+
+    # A 200 alone isn't enough - the page shell loads fine even when every
+    # asset it references 404s (that's how a local path baked into a build
+    # once went unnoticed). Check the deployed build's HTML and one asset.
+    $build = Invoke-WebRequest -Uri "https://floorstoday.ca/public/index.html" -UseBasicParsing
+    if ($build.StatusCode -ne 200) {
+        throw "Deployed build /public/index.html did not return 200 (got $($build.StatusCode))"
+    }
+    $assetMatch = [Regex]::Match($build.Content, '/public/_next/static/[^"'']+\.js')
+    if (-not $assetMatch.Success) {
+        throw "Deployed build does not reference /public/_next/ - asset paths look wrong, deploy likely broken"
+    }
+    $asset = Invoke-WebRequest -Uri ("https://floorstoday.ca" + $assetMatch.Value) -UseBasicParsing -Method Head
+    if ($asset.StatusCode -ne 200) {
+        throw "Deployed build asset $($assetMatch.Value) did not return 200 (got $($asset.StatusCode))"
+    }
+
+    if ($LocalBasePath -and $LocalBasePath -ne "/public") {
+        $localNext = [Regex]::Escape($LocalBasePath + "/_next/")
+        foreach ($page in @(@{ Name = "homepage"; Html = $homePage.Content }, @{ Name = "/public/index.html"; Html = $build.Content })) {
+            if ($page.Html -match $localNext) {
+                throw "Live $($page.Name) still references local path $LocalBasePath - deploy is broken"
+            }
+        }
+    }
+
+    if ($homePage.Content -match [Regex]::Escape('/public/_next/')) {
+        Write-Host "Homepage is served by this Next build."
+    } else {
+        Write-Host "Note: the homepage is served by the theme (FloorsTodayTheme/native), not this Next build. The build is live at /public/index.html." -ForegroundColor Yellow
+    }
+}
+
+if ($VerifyOnly) {
+    Test-LiveDeploy
+    Write-Host "Live site verified." -ForegroundColor Green
+    exit 0
 }
 
 trap {
@@ -161,20 +216,7 @@ if ($result -notmatch "DEPLOY_OK") {
 
 Write-Host "== Verifying live site =="
 Start-Sleep -Seconds 2
-$check = Invoke-WebRequest -Uri "https://floorstoday.ca/" -UseBasicParsing
-if ($check.StatusCode -ne 200) {
-    throw "Live homepage did not return 200 after deploy (got $($check.StatusCode))"
-}
-# A 200 alone isn't enough - the page shell loads fine even when every
-# asset it references 404s (this is exactly how the local-path-baked-in
-# bug above went unnoticed). Confirm the HTML actually references the
-# live asset path, and if a bad local path was captured, that it's gone.
-if ($check.Content -notmatch [Regex]::Escape('/public/_next/')) {
-    throw "Live homepage HTML does not reference /public/_next/ - asset paths look wrong, deploy likely broken"
-}
-if ($localBasePath -and $localBasePath -ne "/public" -and $check.Content -match [Regex]::Escape($localBasePath + "/_next/")) {
-    throw "Live homepage HTML still references local path $localBasePath - deploy is broken"
-}
+Test-LiveDeploy -LocalBasePath $localBasePath
 
 Remove-Item $archivePath -Force -ErrorAction SilentlyContinue
 Restore-LocalEnv
