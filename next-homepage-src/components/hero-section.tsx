@@ -74,6 +74,15 @@ export function HeroSection() {
   const showBackground = settings.hero_show_background === true || settings.hero_show_background === "1" || settings.hero_show_background === "true"
   const showOverlay = settings.hero_show_overlay === true || settings.hero_show_overlay === "1" || settings.hero_show_overlay === "true"
   const overlayOpacity = Math.max(0, Math.min(1, Number.parseFloat(settings.hero_overlay_opacity) || 0))
+  // Badges under the paragraph: Home Settings > Hero > "Classic hero badges", one per line (up to 4).
+  // The icons stay in this order: check, calendar, shield, star.
+  const valuePropIcons = [CheckCircle, Calendar, Shield, Star]
+  const valueProps = (settings.hero_value_props || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((text, i) => ({ icon: valuePropIcons[i], text }))
 
   // The estimate form itself now lives in the CRM's embedded iframe
   // (settings.estimate_form_embed_code) - it has no ad-tracking pixels of
@@ -227,13 +236,8 @@ export function HeroSection() {
             </p>
 
             {/* Value Props */}
-            <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-4 sm:mt-8 sm:gap-4">
-              {[
-                { icon: CheckCircle, text: "No Hidden Fees" },
-                { icon: Calendar, text: "Free In-Home Estimate" },
-                { icon: Shield, text: "Price Match Guarantee" },
-                { icon: Star, text: "Professional Installation" },
-              ].map((item, i) => (
+            <div className={valueProps.length ? "mt-7 grid grid-cols-2 gap-x-3 gap-y-4 sm:mt-8 sm:gap-4" : "hidden"}>
+              {valueProps.map((item, i) => (
                 <div key={i} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                   <div className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-secondary/20 sm:h-10 sm:w-10">
                     <item.icon className="h-4 w-4 text-secondary sm:h-5 sm:w-5" />

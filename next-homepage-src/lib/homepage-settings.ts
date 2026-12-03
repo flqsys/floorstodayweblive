@@ -93,6 +93,8 @@ export type HomepageSettings = {
   hero_rating_score: string
   hero_rating_text: string
   hero_points: string
+  // Classic hero badges under the paragraph, one per line (up to 4)
+  hero_value_props: string
   hero_offer_link: string
   mobile_hero_tag: string
   mobile_hero_offer_note: string
@@ -291,6 +293,7 @@ export const homepageDefaults: HomepageSettings = {
   hero_rating_score: "4.9/5",
   hero_rating_text: "from 2,000+ GTA homeowners",
   hero_points: "Samples brought to your home\nOne all-inclusive written price\nWe beat any comparable written quote",
+  hero_value_props: "No Hidden Fees\nFree In-Home Estimate\nLow Price Match Guarantee\nProfessional Installation",
   hero_offer_link: "Offer details →",
   mobile_hero_highlight: "Comes to You.",
   mobile_hero_text: "We bring hundreds of samples to your home, measure every room, and give you one all-in price, installation included.",

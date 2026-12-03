@@ -213,6 +213,8 @@ function ft_next_homepage_defaults() {
         'hero_rating_score' => '4.9/5',
         'hero_rating_text' => 'from 2,000+ GTA homeowners',
         'hero_points' => "Samples brought to your home\nOne all-inclusive written price\nWe beat any comparable written quote",
+        // Classic hero badges under the paragraph, one per line (up to 4)
+        'hero_value_props' => "No Hidden Fees\nFree In-Home Estimate\nLow Price Match Guarantee\nProfessional Installation",
         'hero_offer_link' => 'Offer details →',
         'mobile_hero_title' => 'The Flooring Showroom',
         'mobile_hero_highlight' => 'Comes to You.',
@@ -394,17 +396,16 @@ function ft_next_homepage_defaults() {
             ['name' => 'Vinyl', 'slug' => 'vinyl', 'description' => 'Waterproof and pet-friendly options', 'image' => 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=400&h=500&fit=crop'],
             ['name' => 'Carpet', 'slug' => 'carpet', 'description' => 'Soft comfort for bedrooms and living areas', 'image' => 'https://images.unsplash.com/photo-1600210492493-0946911123ea?w=400&h=500&fit=crop'],
         ],
+        // Defaults only show if a setting is missing, so they must be true statements -
+        // these match the offers saved on the live site (December 2026).
         'offers' => [
-            ['title' => 'Up to 50% Off', 'description' => 'Select hardwood and engineered flooring styles'],
-            ['title' => 'Free Installation', 'description' => 'On qualifying orders over $2,500'],
-            ['title' => 'Price Match Plus', 'description' => "We'll beat any competitor's price by 5%"],
-            ['title' => '0% Financing', 'description' => 'For 12 months on approved credit'],
+            ['title' => 'Free In-Home Estimate', 'description' => 'No obligation. Expert advice and accurate pricing brought directly to your home.'],
+            ['title' => 'Samples Brought To You', 'description' => 'See flooring samples in your own space before making a decision.'],
+            ['title' => 'All-Inclusive Pricing', 'description' => "Know exactly what's included before your project begins."],
+            ['title' => 'Professional Installation', 'description' => 'Experienced installers ensuring quality workmanship from start to finish.'],
         ],
-        'testimonials' => [
-            ['name' => 'Sarah M.', 'location' => 'Toronto, ON', 'floorType' => 'Solid Hardwood', 'text' => 'The team at Floors Today was incredible. From the initial consultation to the final installation, everything was seamless. Our new hardwood floors look absolutely stunning!'],
-            ['name' => 'Michael R.', 'location' => 'Mississauga, ON', 'floorType' => 'Engineered Hardwood', 'text' => 'I was worried about hidden fees after bad experiences elsewhere, but Floors Today delivered exactly what they promised. The all-inclusive pricing is the real deal.'],
-            ['name' => 'Jennifer L.', 'location' => 'Hamilton, ON', 'floorType' => 'Luxury Vinyl', 'text' => 'Best decision we made for our home renovation. The vinyl flooring is perfect for our busy family with kids and pets. Highly recommend their professional installation.'],
-        ],
+        // No made-up reviews: empty unless real ones are entered in Home Settings
+        'testimonials' => [],
     ];
 }
 
@@ -2605,7 +2606,7 @@ add_action('admin_post_ft_next_homepage_save', function () {
         'fb_pixel_id', 'gtm_container_id', 'recaptcha_site_key',
     ];
     $textarea_fields = [
-        'hero_text', 'hero_points', 'process_text', 'comparison_text', 'comparison_disclaimer', 'cta_text', 'footer_about',
+        'hero_text', 'hero_points', 'hero_value_props', 'process_text', 'comparison_text', 'comparison_disclaimer', 'cta_text', 'footer_about',
         'seo_description', 'seo_og_description',
         'category_text', 'guarantee_text', 'deals_text', 'deals_body',
         'deals_includes', 'deals_popup_title', 'deals_popup_intro', 'deals_popup_steps',
@@ -3174,6 +3175,7 @@ function ft_next_homepage_render_admin() {
                                         <?php ft_next_homepage_field($settings, 'hero_rating_score', 'Rating line, e.g. 4.9/5 (light hero) - leave empty to hide'); ?>
                                         <?php ft_next_homepage_field($settings, 'hero_rating_text', 'Text after the rating'); ?>
                                         <?php ft_next_homepage_field($settings, 'hero_points', 'Check-mark lines (light hero) - one per line, leave empty to hide', 'textarea'); ?>
+                                        <?php ft_next_homepage_field($settings, 'hero_value_props', 'Badges under the paragraph (Classic hero) - one per line, up to 4, leave empty to hide', 'textarea'); ?>
                                     </div>
                                     <div class="ft-next-subgroup">
                                         <h4>2. Promo badge</h4>
