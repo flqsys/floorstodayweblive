@@ -20,6 +20,7 @@
 /public/.env.*
 !.env.example
 !/public/.env.example
+vhost.md
 
 # Next.js source is tracked (needed for deploy-live.ps1 and future edits);
 # only its installed/generated artifacts are not
@@ -162,3 +163,4 @@ id_ed25519
 id_ed25519.*
 *.p12
 *.pfx
+*.tsbuildinfo
