@@ -55,14 +55,18 @@ add_action('login_head', function () {
 :root{--ftl-primary:<?php echo esc_html($b['primary']); ?>;--ftl-secondary:<?php echo esc_html($b['secondary']); ?>;--ftl-text:#0f172a;--ftl-muted:#64748b;--ftl-field:#f1f5f9}
 html,body.login{height:auto;min-height:100%}
 body.login{font-family:"FT Montserrat",Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ftl-text);margin:0;min-height:100vh;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(900px 560px at 10% -10%,color-mix(in srgb,var(--ftl-primary) 18%,transparent),transparent 65%),radial-gradient(820px 520px at 100% 110%,color-mix(in srgb,var(--ftl-secondary) 20%,transparent),transparent 65%),radial-gradient(600px 400px at 90% 10%,color-mix(in srgb,var(--ftl-primary) 8%,transparent),transparent 70%),linear-gradient(180deg,#f8fafd,#f2f5fa);background-attachment:fixed}
+  background:radial-gradient(60vw 60vh at 0% 0%,color-mix(in srgb,var(--ftl-primary) 55%,#fff) 0%,transparent 65%),radial-gradient(55vw 60vh at 100% 100%,color-mix(in srgb,var(--ftl-secondary) 70%,transparent) 0%,transparent 65%),radial-gradient(40vw 40vh at 100% 0%,color-mix(in srgb,var(--ftl-primary) 40%,#fff) 0%,transparent 70%),linear-gradient(150deg,color-mix(in srgb,var(--ftl-primary) 92%,#000) 0%,var(--ftl-primary) 45%,color-mix(in srgb,var(--ftl-primary) 70%,#000) 100%);background-attachment:fixed;position:relative;overflow-x:hidden}
+/* Light dot pattern + two soft floating shapes */
+body.login::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.6px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse at center,transparent 20%,#000 75%);mask-image:radial-gradient(ellipse at center,transparent 20%,#000 75%)}
+body.login::after{content:"";position:fixed;width:520px;height:520px;right:-160px;top:-180px;border-radius:50%;pointer-events:none;border:70px solid rgba(255,255,255,.06);box-shadow:-900px 820px 0 -40px rgba(255,255,255,.05)}
+body.login #login{position:relative;z-index:1}
 /* Login form */
-body.login #login{width:100%;max-width:440px;padding:0;margin:0}
-body.login h1{margin:0 0 30px}
+body.login #login{width:100%;max-width:440px;margin:0;box-sizing:border-box;background:#fff;border:1px solid #e5e7eb;border-radius:28px;box-shadow:0 2px 6px rgba(0,0,0,.06),0 40px 90px -24px rgba(0,0,0,.45);padding:36px 32px 28px}
+body.login h1{margin:0 0 22px}
 body.login h1 a{background-image:<?php echo $logo; ?>;background-size:contain;background-position:center;background-repeat:no-repeat;width:220px;height:66px;margin:0 auto;padding:0}
 <?php if ($b['logo'] === '') : ?>body.login h1 a{text-indent:0;width:auto;height:auto;font-size:28px;font-weight:800;color:var(--ftl-primary);text-decoration:none}<?php endif; ?>
 body.login h1 a:focus{box-shadow:none;outline:2px solid var(--ftl-primary);outline-offset:6px;border-radius:10px}
-body.login form{background:#fff;border:1px solid #e5e7eb;border-radius:28px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 24px 60px -18px rgba(15,23,42,.18);padding:34px 32px 30px;margin:0;overflow:visible}
+body.login form{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;overflow:visible}
 body.login #loginform::before,body.login #lostpasswordform::before,body.login #resetpassform::before{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0 0 8px;color:var(--ftl-text);text-align:center}
 body.login #loginform::before{content:"Welcome back"}
 body.login #lostpasswordform::before{content:"Reset your password"}
@@ -115,9 +119,9 @@ body.login #nav a:focus,body.login #backtoblog a:focus{box-shadow:none;outline:2
 body.login .privacy-policy-page-link{margin:18px 0 0}
 body.login .language-switcher{display:none}
 @media (max-width:480px){
-  body.login{justify-content:flex-start;padding-top:56px}
+  body.login{justify-content:flex-start;padding-top:32px}
   body.login h1{margin-bottom:26px}
-  body.login form{padding:28px 20px 24px;border-radius:24px}
+  body.login #login{padding:28px 20px 22px;border-radius:24px}
   body.login h1 a{width:190px;height:58px}
   body.login #loginform::before,body.login #lostpasswordform::before,body.login #resetpassform::before{font-size:26px}
 }
