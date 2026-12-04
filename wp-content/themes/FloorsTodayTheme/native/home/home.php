@@ -102,7 +102,7 @@ function ft_native_home_html() {
     if (($s['chat_script_src'] ?? '') !== '') {
         echo '<script' . (($s['chat_script_id'] ?? '') !== '' ? ' id="' . esc_attr($s['chat_script_id']) . '"' : ' id="ft-chat-widget"') . ' src="' . esc_url($s['chat_script_src']) . '" defer></script>';
     }
-    ?><script type="text/javascript" src="//cdn.callrail.com/companies/658737536/fbd71403ba8790455742/12/swap.js"></script>
+    ?><script defer type="text/javascript" src="//cdn.callrail.com/companies/658737536/fbd71403ba8790455742/12/swap.js"></script>
 <script src="<?php echo esc_url($base . 'home.js?ver=' . $ver($js)); ?>" defer></script>
 </body></html><?php
     return (string) ob_get_clean();

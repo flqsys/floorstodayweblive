@@ -61,23 +61,42 @@ function ft_third_party_gate_hosts() {
     return 'googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|app\.floorstoday\.ca/modules/chatbot|connectxmedia\.com|moregoodreviews\.com|openai\.com';
 }
 
+/*
+ * Held services that wait for the visitor's first input only, never the 8-second timer: the chat widget (it pulls in
+ * jQuery and all of Font Awesome, and only matters to someone who is using the page). Tracking stays on the timer.
+ */
+function ft_third_party_gate_input_only_hosts() {
+    return 'app\.floorstoday\.ca/modules/chatbot';
+}
+
+/*
+ * When the gate opens, the held scripts go in one per idle moment (in their original order) instead of all at once,
+ * so they don't pile up into one long block of work. Same hosts, same placeholders, same window.ftReleaseScripts().
+ */
 function ft_third_party_gate_js() {
     return '(function(){if(window.__ftGate)return;window.__ftGate=1;'
-        . 'var re=new RegExp(' . wp_json_encode(ft_third_party_gate_hosts()) . '),q=[],go=false;'
+        . 'var re=new RegExp(' . wp_json_encode(ft_third_party_gate_hosts()) . '),late=new RegExp(' . wp_json_encode(ft_third_party_gate_input_only_hosts()) . '),q=[],go=false,goAll=false,busy=false;'
         . 'var ap=Node.prototype.appendChild,ib=Node.prototype.insertBefore,ev=["pointerdown","keydown","touchstart","scroll","wheel","mousemove"];'
-        . 'function hold(el){return !go&&el&&el.tagName==="SCRIPT"&&el.src&&re.test(el.src);}'
+        // go = the timer (or input) opened the gate; goAll = the visitor interacted, so input-only services may load too.
+        . 'function ready(src){return goAll||(go&&!late.test(src));}'
+        . 'function hold(el){return !!(el&&el.tagName==="SCRIPT"&&el.src&&re.test(el.src)&&!ready(el.src));}'
         // Keep a same-id placeholder so "is it already on the page?" checks still see it (no second copy).
         . 'function park(parent,el,ref){var p=null;if(el.id){p=document.createElement("script");p.type="text/ft-held";p.id=el.id;ib.call(parent,p,ref&&ref.parentNode===parent?ref:null);}q.push({parent:parent,el:el,ref:ref,p:p});return el;}'
         . 'Node.prototype.appendChild=function(el){return hold(el)?park(this,el,null):ap.apply(this,arguments);};'
         . 'Node.prototype.insertBefore=function(el,ref){return hold(el)?park(this,el,ref):ib.apply(this,arguments);};'
-        . 'function release(){if(go)return;go=true;ev.forEach(function(e){window.removeEventListener(e,release,true);});'
-        . 'q.forEach(function(it){var r=it.ref&&it.ref.parentNode===it.parent?it.ref:null;if(it.p&&it.p.parentNode){r=it.p;}ib.call(it.parent,it.el,r);if(it.p&&it.p.parentNode)it.p.parentNode.removeChild(it.p);});q=[];'
-        . 'document.querySelectorAll("script[type=\\"text/ft-delayed\\"]").forEach(function(o){var s=document.createElement("script");'
+        . 'function put(it){var r=it.ref&&it.ref.parentNode===it.parent?it.ref:null;if(it.p&&it.p.parentNode){r=it.p;}ib.call(it.parent,it.el,r);if(it.p&&it.p.parentNode)it.p.parentNode.removeChild(it.p);}'
+        . 'function wake(o){var s=document.createElement("script");'
         . 'for(var i=0;i<o.attributes.length;i++){var a=o.attributes[i];if(a.name!=="type"&&a.name!=="data-ft-src")s.setAttribute(a.name,a.value);}'
-        . 's.src=o.getAttribute("data-ft-src");if(!o.hasAttribute("defer")&&!o.hasAttribute("async"))s.async=false;o.parentNode.replaceChild(s,o);});}'
-        . 'window.ftReleaseScripts=release;'
-        . 'ev.forEach(function(e){window.addEventListener(e,release,{capture:true,passive:true});});'
-        . 'function timer(){setTimeout(release,8000);}if(document.readyState==="complete")timer();else window.addEventListener("load",timer);'
+        . 's.src=o.getAttribute("data-ft-src");if(!o.hasAttribute("defer")&&!o.hasAttribute("async"))s.async=false;o.parentNode.replaceChild(s,o);}'
+        // One script per idle moment: held dynamic scripts first, then the static ones in the page, in order.
+        . 'function next(){busy=false;var i;for(i=0;i<q.length;i++){if(ready(q[i].el.src)){put(q.splice(i,1)[0]);return later();}}'
+        . 'var l=document.querySelectorAll("script[type=\\"text/ft-delayed\\"]");for(i=0;i<l.length;i++){if(ready(l[i].getAttribute("data-ft-src")||"")){wake(l[i]);return later();}}}'
+        . 'function later(){if(busy)return;busy=true;if(window.requestIdleCallback)requestIdleCallback(next,{timeout:500});else setTimeout(next,50);}'
+        . 'function release(all){if(all){if(goAll)return;goAll=true;go=true;ev.forEach(function(e){window.removeEventListener(e,onInput,true);});}else{if(go)return;go=true;}later();}'
+        . 'function onInput(){release(true);}'
+        . 'window.ftReleaseScripts=onInput;'
+        . 'ev.forEach(function(e){window.addEventListener(e,onInput,{capture:true,passive:true});});'
+        . 'function timer(){setTimeout(function(){release(false);},8000);}if(document.readyState==="complete")timer();else window.addEventListener("load",timer);'
         . '})();';
 }
 

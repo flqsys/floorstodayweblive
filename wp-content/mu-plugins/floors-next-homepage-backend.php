@@ -877,7 +877,12 @@ function ft_next_homepage_shell_style_vars($settings) {
     return implode(';', $pairs);
 }
 
-function ft_next_homepage_runtime_bridge($settings) {
+/*
+ * $with_script = false leaves out the after-load script (ft-homepage-runtime-bridge-script). The native homepage
+ * template already prints every value that script would set (texts, images, links, logo size, "Step 1" labels), so
+ * there it only cost CPU and made the phone logo jump. The Next export still gets it.
+ */
+function ft_next_homepage_runtime_bridge($settings, $with_script = true) {
     $hero_badge_font_size = ft_next_homepage_css_length($settings['hero_badge_font_size'] ?? '', '16px');
     $hero_badge_mobile_font_size = ft_next_homepage_css_length($settings['hero_badge_mobile_font_size'] ?? '', '14px');
     $hero_badge_padding_x = ft_next_homepage_css_length($settings['hero_badge_padding_x'] ?? '', '16px');
@@ -990,12 +995,15 @@ function ft_next_homepage_runtime_bridge($settings) {
         . '}'
         . '@media(max-width:640px){'
         . ($hero_background_image_mobile !== '' ? '.ft-homepage-shell main>section:first-child>div.absolute.inset-0{background-image:url("' . esc_url($hero_background_image_mobile) . '")!important;}' : '')
-        . 'body:has(.ft-homepage-shell>header){padding-top:var(--ft-mobile-header-h, calc(112px + var(--ft-promo-bar-h, 0px)))!important;}'
+        . 'body:has(.ft-homepage-shell>header){padding-top:var(--ft-mobile-header-h, calc(66px + var(--ft-promo-bar-h, 0px)))!important;}'
         . '.ft-homepage-shell>header{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:1000!important;width:100%!important;}'
         . '.admin-bar .ft-homepage-shell>header{top:46px!important;}'
         . '.ft-homepage-shell>header>.bg-primary .min-h-10{min-height:46px!important;padding-block:5px!important;align-items:center!important;}'
         . '.ft-homepage-shell>header>.bg-primary .truncate{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;line-height:1.18!important;font-size:13.5px!important;max-width:calc(100vw - 52px)!important;}'
         . '.ft-homepage-shell>header nav img{width:230px!important;max-width:230px!important;max-height:66px!important;}'
+        // Slim header (round menu button): the logo's final phone size, set here so it is right from the first paint
+        // (the bridge script below used to shrink it 230 -> 210px after load).
+        . '.ft-homepage-shell>header:has([aria-controls="ft-mobile-menu"]) nav img{width:210px!important;max-width:210px!important;max-height:60px!important;}'
         . '.ft-homepage-shell>header nav .min-h-16{min-height:66px!important;}'
         . '.ft-homepage-shell main>section:first-child h1{font-size:' . esc_attr($hero_title_mobile_font_size) . '!important;line-height:1.08!important;}'
         . '.ft-homepage-shell main>section:first-child h1+p+div.grid span{font-size:15px!important;}'
@@ -1006,7 +1014,7 @@ function ft_next_homepage_runtime_bridge($settings) {
         . '.ft-homepage-shell section[aria-labelledby="process-heading"] article>div:first-child>.absolute>div{font-size:12px!important;padding:6px 11px!important;}'
         . '}'
         . '</style>'
-        . '<script id="ft-homepage-runtime-bridge-script">(function(){'
+        . (!$with_script ? "\n" : '<script id="ft-homepage-runtime-bridge-script">(function(){'
         . 'var s=' . wp_json_encode($bridge_settings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) . ';'
         . 'function text(el,value){if(el&&value)el.textContent=value;}'
         . 'function styleHeroBadge(){var el=document.querySelector(".ft-homepage-shell .ft-hero-badge");if(!el)return;var mobile=window.matchMedia("(max-width:640px)").matches;var tablet=window.matchMedia("(min-width:641px) and (max-width:1366px)").matches;var stacked=mobile||tablet;el.style.setProperty("display",stacked?"flex":"inline-flex","important");el.style.setProperty("font-size",mobile?s.hero_badge_mobile_font_size:s.hero_badge_font_size,"important");el.style.setProperty("width",stacked?"100%":"auto","important");el.style.setProperty("max-width","100%","important");el.style.setProperty("height","auto","important");el.style.setProperty("min-height","0","important");el.style.setProperty("padding-inline",s.hero_badge_padding_x||"16px","important");el.style.setProperty("padding-block",s.hero_badge_padding_y||"8px","important");var detailsBtn=el.nextElementSibling;if(detailsBtn&&detailsBtn.tagName==="BUTTON"){if(stacked){detailsBtn.style.setProperty("display","flex","important");detailsBtn.style.setProperty("width","100%","important");}else{detailsBtn.style.removeProperty("display");detailsBtn.style.removeProperty("width");}}}'
@@ -1041,7 +1049,7 @@ function ft_next_homepage_runtime_bridge($settings) {
         . '}'
         . 'function scheduleApply(){setTimeout(apply,250);setTimeout(apply,1000);}'
         . 'if(document.readyState==="complete"){scheduleApply();}else{window.addEventListener("load",scheduleApply,{once:true});}window.addEventListener("resize",function(){styleHeroBadge();styleMobileForm();updateHeaderLogo();});'
-        . '})();</script>' . "\n";
+        . '})();</script>' . "\n");
 }
 
 function ft_next_clean_text($value) {
@@ -1333,7 +1341,7 @@ add_action('template_redirect', function () {
         $seo_tags .= '<script>' . ft_places_loader_js($gplaces_key) . '</script>' . "\n"; // Maps loads on the first tap/click/key, not with the page
     }
 
-    $html = str_replace('</head>', $seo_tags . ft_next_homepage_runtime_bridge($settings) . '</head>', $html);
+    $html = str_replace('</head>', $seo_tags . ft_next_homepage_runtime_bridge($settings, !$ft_native_home) . '</head>', $html);
 
     $schema = ft_next_homepage_local_business_schema($settings, $seo_canonical, $seo_description, $seo_og_image);
     $schema_script = '<script type="application/ld+json" id="ft-home-schema">'

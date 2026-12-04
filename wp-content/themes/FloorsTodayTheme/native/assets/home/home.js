@@ -48,17 +48,22 @@
     window.addEventListener('resize', function () { if (open) place(); });
 
     // On phones the header is fixed with a page offset; the slim header publishes its real height for that offset.
-    if (slim && 'ResizeObserver' in window) {
-      var upd = function () { if (!open) root.style.setProperty('--ft-mobile-header-h', header.offsetHeight + 'px'); };
-      upd();
-      new ResizeObserver(upd).observe(header);
-    }
+    // Both heights are read first and written after (no read-after-write layout), and the observers use the size
+    // they are handed instead of measuring the element again.
     var promo = header.querySelector('[data-ft-promo-bar]');
-    if (promo && 'ResizeObserver' in window) {
-      var up = function () { root.style.setProperty('--ft-promo-bar-h', promo.offsetHeight + 'px'); };
-      up();
-      new ResizeObserver(up).observe(promo);
-    }
+    var watchHeader = slim && 'ResizeObserver' in window;
+    var watchPromo = !!promo && 'ResizeObserver' in window;
+    var boxH = function (entry, el) {
+      var b = entry && entry.borderBoxSize;
+      b = b && (b[0] || b);
+      return b && b.blockSize ? Math.round(b.blockSize) : el.offsetHeight;
+    };
+    var headerH = watchHeader ? header.offsetHeight : 0;
+    var promoH = watchPromo ? promo.offsetHeight : 0;
+    if (watchHeader && !open) root.style.setProperty('--ft-mobile-header-h', headerH + 'px');
+    if (watchPromo) root.style.setProperty('--ft-promo-bar-h', promoH + 'px');
+    if (watchHeader) new ResizeObserver(function (es) { if (!open) root.style.setProperty('--ft-mobile-header-h', boxH(es[0], header) + 'px'); }).observe(header);
+    if (watchPromo) new ResizeObserver(function (es) { root.style.setProperty('--ft-promo-bar-h', boxH(es[0], promo) + 'px'); }).observe(promo);
   }
 
   /* ---------- Hero: on phones every "#estimate" link opens the slide-up form ---------- */
@@ -80,17 +85,43 @@
     }
   }
 
-  /* ---------- Reviews widget: its script goes inside its mount point (it renders next to its own tag) ---------- */
+  /* ---------- Reviews widget: its script goes inside its mount point (it renders next to its own tag) ----------
+     It sits far below the fold, so it is only added once its box is within 600px of the screen; the space is
+     reserved in home.css, and the site's third-party gate still holds the file until the visitor's first input
+     (or 8 s). Browsers without IntersectionObserver add it straight away, as before. */
   function initReviews() {
     var box = document.getElementById('ft-reviews-embed');
     if (!box) return;
     var src = box.getAttribute('data-ft-embed-src'), id = box.getAttribute('data-ft-embed-id') || 'ft-embed-widget';
     if (!src || document.getElementById(id)) return;
-    var sc = document.createElement('script');
-    sc.src = src;
-    sc.id = id;
-    sc.defer = true;
-    box.appendChild(sc);
+    function add() {
+      if (document.getElementById(id)) return;
+      var sc = document.createElement('script');
+      sc.src = src;
+      sc.id = id;
+      sc.defer = true;
+      box.appendChild(sc);
+    }
+    if (!('IntersectionObserver' in window)) { add(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); add(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(box);
+  }
+
+  /* ---------- Pause the hero's endless animations while they can't be seen ----------
+     A class (styled in home.css) pauses the element and its ::before/::after, only while it is off-screen or the
+     tab is hidden. Nothing changes while it is visible. */
+  function initAnimPause() {
+    var els = [].slice.call(document.querySelectorAll('.ft-offer-card, .ft-floor-drift, .ft-floor-light'));
+    if (!els.length || !('IntersectionObserver' in window) || !window.Map) return;
+    var onScreen = new Map();
+    function apply(el) { el.classList.toggle('ft-anim-paused', document.hidden || !onScreen.get(el)); }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { onScreen.set(e.target, e.isIntersecting); apply(e.target); });
+    });
+    els.forEach(function (el) { onScreen.set(el, true); io.observe(el); });
+    document.addEventListener('visibilitychange', function () { els.forEach(apply); });
   }
 
   /* ---------- "#estimate" buttons scroll smoothly to the form (phones open the sheet instead) ---------- */
@@ -154,5 +185,6 @@
     initReviews();
     initScrollLinks();
     initOfferModal();
+    initAnimPause();
   });
 })();
