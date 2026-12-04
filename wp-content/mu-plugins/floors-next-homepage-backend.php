@@ -4991,7 +4991,7 @@ function ft_next_footer_shortcode() {
             }
         </style>
         <script id="ft-footer-shortcode-script">
-            if (!window.ftNonce) window.ftNonce = <?php echo wp_json_encode(wp_create_nonce('wp_rest')); ?>;
+            if (!window.ftNonce) window.ftNonce = <?php echo wp_json_encode(is_user_logged_in() ? wp_create_nonce('wp_rest') : ''); /* logged-out visitors need no nonce; a cached page would otherwise carry an expired one and the sign-up would be refused (403) */ ?>;
             document.addEventListener('submit', function (event) {
                 var form = event.target.closest('.ft-sh-footer-cta-form');
                 if (!form) return;
@@ -5013,7 +5013,7 @@ function ft_next_footer_shortcode() {
                 data.referrerUrl = attribution.referrerUrl || document.referrer || '';
                 fetch(form.dataset.endpoint || '', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': window.ftNonce },
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, window.ftNonce ? { 'X-WP-Nonce': window.ftNonce } : {}),
                     body: JSON.stringify(data)
                 }).then(function (response) {
                     return response.json().catch(function () { return {}; }).then(function (body) {
@@ -5671,7 +5671,7 @@ function ft_next_newsletter_cta_shortcode( $atts = [] ) {
             }
         </style>
         <script id="ft-newsletter-cta-script">
-            window.ftNonce = <?php echo wp_json_encode(wp_create_nonce('wp_rest')); ?>;
+            window.ftNonce = <?php echo wp_json_encode(is_user_logged_in() ? wp_create_nonce('wp_rest') : ''); /* logged-out visitors need no nonce; a cached page would otherwise carry an expired one and the sign-up would be refused (403) */ ?>;
             // Phone slide-up sheet for the newsletter form (same pattern as the hero form).
             window.ftNctaSheet = (function () {
                 var phone = window.matchMedia('(max-width: 640px)');
@@ -5752,7 +5752,7 @@ function ft_next_newsletter_cta_shortcode( $atts = [] ) {
                 if (errorEl) errorEl.hidden = true;
                 fetch(form.dataset.endpoint || '', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': (window.ftNonce || '') },
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, window.ftNonce ? { 'X-WP-Nonce': window.ftNonce } : {}),
                     body: JSON.stringify(data)
                 }).then(function (response) {
                     return response.json().catch(function () { return {}; }).then(function (body) {

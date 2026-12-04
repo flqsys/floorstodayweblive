@@ -247,6 +247,64 @@ function ft_pf_build_data($atts, $fixed_category = '') {
     ];
 }
 
+/*
+ * Speed: building the product list means one image lookup per product (plus the S3 offload rewrite of each image
+ * URL), about 1 s on /shop/ with ~400 products. The finished list only changes when a product, a product category
+ * or an image changes, so it is kept as a transient and rebuilt on the next view after any of those changes
+ * (or after 6 hours at the latest). The page output is exactly the same.
+ */
+function ft_pf_cache_version() {
+    return (int) get_option('ft_pf_cache_ver', 1);
+}
+
+function ft_pf_flush_cache() {
+    update_option('ft_pf_cache_ver', ft_pf_cache_version() + 1, false);
+}
+
+function ft_pf_cached_data($atts, $fixed_category = '') {
+    $key = 'ft_pf_' . ft_pf_cache_version() . '_' . md5(wp_json_encode([(int) $atts['limit'], (string) $fixed_category]));
+    $data = get_transient($key);
+    if (is_array($data) && isset($data['products'])) {
+        return $data;
+    }
+    $data = ft_pf_build_data($atts, $fixed_category);
+    set_transient($key, $data, 6 * HOUR_IN_SECONDS);
+    return $data;
+}
+
+// Anything that can change the list: products (saved, trashed, deleted), product categories, images and the
+// product fields. Old copies are not deleted one by one; the version number moves on and they expire by themselves.
+add_action('save_post_our-products', 'ft_pf_flush_cache');
+add_action('deleted_post', function ($id, $post = null) {
+    if ($post && in_array($post->post_type, ['our-products', 'attachment'], true)) {
+        ft_pf_flush_cache();
+    }
+}, 10, 2);
+add_action('transition_post_status', function ($new, $old, $post) {
+    if ($post && $post->post_type === 'our-products' && $new !== $old) {
+        ft_pf_flush_cache();
+    }
+}, 10, 3);
+add_action('attachment_updated', 'ft_pf_flush_cache');
+add_action('edit_attachment', 'ft_pf_flush_cache');
+add_action('set_object_terms', function ($object_id, $terms, $tt_ids, $taxonomy) {
+    if ($taxonomy === 'categories') {
+        ft_pf_flush_cache();
+    }
+}, 10, 4);
+foreach (['created_categories', 'edited_categories', 'delete_categories'] as $ft_pf_hook) {
+    add_action($ft_pf_hook, 'ft_pf_flush_cache');
+}
+foreach (['added_post_meta', 'updated_post_meta', 'deleted_post_meta'] as $ft_pf_hook) {
+    add_action($ft_pf_hook, function ($meta_id, $object_id) {
+        $type = get_post_type($object_id);
+        if ($type === 'our-products' || $type === 'attachment') {
+            ft_pf_flush_cache();
+        }
+    }, 10, 2);
+}
+unset($ft_pf_hook);
+
 function ft_pf_shortcode($atts) {
     static $assets_printed = false;
 
@@ -276,7 +334,7 @@ function ft_pf_shortcode($atts) {
     // as you go" - a locked-in fixed category would contradict that, so
     // it always wins over hide_category/category if both are somehow set.
     $fixed_category = $hide_category ? sanitize_title($atts['category']) : '';
-    $data = ft_pf_build_data($atts, $fixed_category);
+    $data = ft_pf_cached_data($atts, $fixed_category);
     $data['categoryFieldAllowlist'] = (object) ft_pf_category_field_allowlist();
     $data['categoryFieldValueBlocklist'] = (object) ft_pf_category_field_value_blocklist();
     $instance_id = wp_unique_id('ft-product-filter-');
