@@ -41,6 +41,25 @@ function ft_phone_links_fix_html($html) {
     if (!is_string($html) || stripos($html, 'tel:') === false) {
         return $html;
     }
+    // A call link whose text is the site's number but which dials something else (a typo such as
+    // tel:1887727848 under "1-888-772-7848", e.g. in page-builder content) dials the site's number.
+    $site = ft_phone_e164(ft_site_phone());
+    if ($site !== '') {
+        $norm = function ($d) { return strlen($d) === 10 ? '1' . $d : $d; };
+        $siteDigits = $norm(preg_replace('/\D+/', '', $site));
+        $html = preg_replace_callback('#(<a\b[^>]*?\bhref\s*=\s*)(["\'])tel:([^"\']*)\2([^>]*>)(.*?)(</a>)#is', function ($m) use ($norm, $siteDigits, $site) {
+            $text = trim(html_entity_decode(wp_strip_all_tags($m[5]), ENT_QUOTES));
+            if ($text === '' || !preg_match('/^[\s+().\-\d]+$/', $text)) {
+                return $m[0]; // not just a phone number (an icon, "Call us", ...)
+            }
+            $shown = $norm(preg_replace('/\D+/', '', $text));
+            $dials = $norm(preg_replace('/\D+/', '', rawurldecode($m[3])));
+            if ($shown !== $siteDigits || $dials === $siteDigits) {
+                return $m[0];
+            }
+            return $m[1] . $m[2] . 'tel:' . $site . $m[2] . $m[4] . $m[5] . $m[6];
+        }, $html);
+    }
     return preg_replace_callback('/(\bhref\s*=\s*)(["\'])tel:([^"\']*)\2/i', function ($m) {
         $value = rawurldecode($m[3]);
         $digits = preg_replace('/\D+/', '', $value);
