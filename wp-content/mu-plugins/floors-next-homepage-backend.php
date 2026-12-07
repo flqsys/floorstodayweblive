@@ -896,7 +896,7 @@ function ft_next_homepage_runtime_bridge($settings, $with_script = true) {
     $category_links = [];
     $nav_items = [];
     $phone = (string) ($settings['phone'] ?? '');
-    $phone_href = preg_replace('/[^0-9+]/', '', $phone);
+    $phone_href = function_exists('ft_phone_e164') ? ft_phone_e164($phone) : preg_replace('/[^0-9+]/', '', $phone); // +1 form (floors-phone-links.php)
 
     if (is_array($settings['categories'] ?? null)) {
         foreach ($settings['categories'] as $category) {
@@ -4140,7 +4140,7 @@ function ft_next_header_shortcode() {
     $logo_image = (string) ($settings['logo_image'] ?? '');
     $service_area = (string) ($settings['service_area'] ?? '');
     $phone = (string) ($settings['phone'] ?? '');
-    $phone_href = preg_replace('/[^0-9+]/', '', $phone);
+    $phone_href = function_exists('ft_phone_e164') ? ft_phone_e164($phone) : preg_replace('/[^0-9+]/', '', $phone); // +1 form (floors-phone-links.php)
     $logo_size = trim((string) ($settings['logo_size'] ?? '250px'));
     $primary_color = (string) ($settings['primary_color'] ?? '#155f99');
     $foreground_color = (string) ($settings['foreground_color'] ?? '#1e1311');
@@ -4765,7 +4765,7 @@ function ft_next_footer_shortcode() {
     $logo_image = (string) ($settings['logo_image'] ?? '');
     $footer_about = (string) ($settings['footer_about'] ?? '');
     $phone = (string) ($settings['phone'] ?? '');
-    $phone_href = preg_replace('/[^0-9+]/', '', $phone);
+    $phone_href = function_exists('ft_phone_e164') ? ft_phone_e164($phone) : preg_replace('/[^0-9+]/', '', $phone); // +1 form (floors-phone-links.php)
     $email = sanitize_email($settings['email'] ?? '');
     $primary_color = (string) ($settings['primary_color'] ?? '#155f99');
     $bg_color_1 = (string) ($settings['footer_bg_color_1'] ?? 'oklch(0.20 0.02 30)');

@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 
 $img_base = (function_exists('ft_next_homepage_asset_url') ? ft_next_homepage_asset_url() : home_url('/public/')) . 'images/estimate-hero/';
 $phone = (string) ($s['phone'] ?? '');
-$phone_href = 'tel:' . preg_replace('/[^\d+]/', '', $phone);
+$phone_href = function_exists('ft_tel_href') ? ft_tel_href($phone) : 'tel:' . preg_replace('/[^\d+]/', '', $phone); // +1 form
 $stars = function ($size) {
     $out = '';
     for ($i = 0; $i < 5; $i++) {

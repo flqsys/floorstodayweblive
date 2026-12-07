@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 $phone = (string) ($s['phone'] ?? '');
-$phone_href = 'tel:' . preg_replace('/[^\d+]/', '', $phone);
+$phone_href = function_exists('ft_tel_href') ? ft_tel_href($phone) : 'tel:' . preg_replace('/[^\d+]/', '', $phone); // +1 form
 $slim = ($s['hero_variant'] ?? '') === 'estimate';
 $nav = is_array($s['nav_items'] ?? null) ? $s['nav_items'] : [];
 $utility = !empty($s['utility_links']) && is_array($s['utility_links']) ? $s['utility_links'] : [

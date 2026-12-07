@@ -24,7 +24,7 @@ function ft_bfl_mobile_sheet_html($id, $settings, $atts) {
 
     $inbox_settings = function_exists('ft_inbox_settings') ? ft_inbox_settings() : [];
     $phone          = (string) ($settings['phone'] ?? '');
-    $phone_href     = preg_replace('/[^\d+]/', '', $phone);
+    $phone_href     = function_exists('ft_phone_e164') ? ft_phone_e164($phone) : preg_replace('/[^\d+]/', '', $phone); // +1 form
     $map_url        = trim((string) ($settings['mobile_hero_map_url'] ?? ''));
     $map_url        = ($map_url !== '' && $map_url !== '#') ? $map_url : '';
     $open_label     = $atts['button'] !== '' ? $atts['button'] : (string) ($settings['mobile_hero_button'] ?? '');
