@@ -104,8 +104,15 @@ const FT_PHONE_TOKENS_VERSION = 1;
 function ft_phone_tokens_convert($text) {
     $num = '(?:\+?1[\s.\-]?)?\(?888\)?[\s.\-]?772[\s.\-]?7848';
     // A whole call link around our number (or around nothing/an icon) -> the link code / a link with the code.
-    $text = preg_replace_callback('#<a\b([^>]*?)\bhref=(["\'])tel:' . $num . '\2([^>]*)>(.*?)</a>#is', function ($m) use ($num) {
-        $inner = trim(wp_strip_all_tags($m[4]));
+    // A call link that shows our number but dials something else (a typo such as tel:1887727848 on the
+    // Warranty page) is fixed the same way.
+    $text = preg_replace_callback('#<a\b([^>]*?)\bhref=(["\'])tel:([^"\']*)\2([^>]*)>(.*?)</a>#is', function ($m) use ($num) {
+        $inner = trim(wp_strip_all_tags($m[5]));
+        $ours = (bool) preg_match('#^\s*' . $num . '\s*$#', rawurldecode($m[3]));
+        if (!$ours && !preg_match('#^' . $num . '$#', $inner)) {
+            return $m[0]; // somebody else's number: left alone
+        }
+        $m = [$m[0], $m[1], $m[2], $m[4], $m[5]]; // same shape as before: attrs, quote, attrs after, inner
         if ($inner === '' || preg_match('#^' . $num . '$#', $inner)) {
             return $inner === '' ? '<a' . $m[1] . 'href="[ft_phone_tel]"' . $m[3] . '>' . $m[4] . '</a>' : '[ft_phone_link]';
         }
