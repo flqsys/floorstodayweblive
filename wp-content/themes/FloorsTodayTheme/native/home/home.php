@@ -39,6 +39,42 @@ function ft_home_icon($name, $class = '', $extra = '') {
     return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-' . esc_attr($name) . ($class !== '' ? ' ' . esc_attr($class) : '') . '" aria-hidden="true"' . $extra . '>' . $paths[$name] . '</svg>';
 }
 
+/**
+ * srcset for a photo/logo when smaller WebP copies of it sit next to it on S3, named "<name>-<width>w.webp"
+ * (e.g. inhome-estimate-1-1.jpg -> inhome-estimate-1-1-480w.webp and inhome-estimate-1-1-800w.webp).
+ * Returns '' (the image stays exactly as before) until every listed copy exists, so a missing upload never shows a
+ * broken image. The check is remembered: a week when found, 1 hour when not (so a fresh upload shows up within the hour).
+ */
+function ft_home_srcset($url, array $widths) {
+    if (!preg_match('#^(https://[^?\#"\s]+)\.(?:jpe?g|png)$#i', (string) $url, $m)) {
+        return '';
+    }
+    $key = 'ft_srcset_' . md5($url . '|' . implode(',', $widths));
+    $hit = get_transient($key);
+    if (is_array($hit) && isset($hit['set'])) {
+        return (string) $hit['set'];
+    }
+    $parts = [];
+    foreach ($widths as $w) {
+        $variant = $m[1] . '-' . (int) $w . 'w.webp';
+        $r = wp_remote_head($variant, ['timeout' => 2, 'redirection' => 0]);
+        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) {
+            $parts = [];
+            break;
+        }
+        $parts[] = $variant . ' ' . (int) $w . 'w';
+    }
+    $set = implode(', ', $parts);
+    set_transient($key, ['set' => $set], $set !== '' ? WEEK_IN_SECONDS : HOUR_IN_SECONDS);
+    return $set;
+}
+
+/** ' srcset="..." sizes="..."' for an <img>, or '' when the smaller copies are not on S3 (see ft_home_srcset()). */
+function ft_home_srcset_attrs($url, array $widths, $sizes) {
+    $set = ft_home_srcset($url, $widths);
+    return $set === '' ? '' : ' srcset="' . esc_attr($set) . '" sizes="' . esc_attr($sizes) . '"';
+}
+
 /** Same truthy test as the app's isEnabled(). */
 function ft_home_on($value) {
     return $value === true || $value === '1' || $value === 'true' || $value === 1;
@@ -56,14 +92,30 @@ function ft_native_home_html() {
     ob_start();
     ?><!DOCTYPE html><html lang="en" class="TUV0iq_variable"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <link rel="preload" href="<?php echo esc_url($base . 'fonts/65341aea9fb91af5-s.p.1dqa_6e_ad4sj.woff2'); ?>" as="font" crossorigin="" type="font/woff2"/>
-<link rel="stylesheet" href="<?php echo esc_url($base . 'home.css?ver=' . $ver($css)); ?>"/>
 <?php
-    /* Hero photos: each screen size preloads only its own, at high priority (it is the page's largest paint). */
+    /* Hero photos: each screen size preloads only its own, at high priority (it is the page's largest paint).
+       Before the stylesheet below, so the browser asks for the photo straight away. */
     $img_base = (function_exists('ft_next_homepage_asset_url') ? ft_next_homepage_asset_url() : home_url('/public/')) . 'images/estimate-hero/';
     if (($s['hero_variant'] ?? '') === 'estimate') {
         echo '<link rel="preload" as="image" href="' . esc_url((string) ($s['mobile_hero_image'] ?? '') ?: $img_base . 'phone-hero.webp') . '" fetchPriority="high" media="(max-width: 639px)"/>';
-        echo '<link rel="preload" as="image" href="' . esc_url((string) ($s['estimate_hero_image'] ?? '') ?: $img_base . 'hero-wood.webp') . '" fetchPriority="high" media="(min-width: 640px)"/>';
+        echo '<link rel="preload" as="image" href="' . esc_url((string) ($s['estimate_hero_image'] ?? '') ?: $img_base . 'hero-wood.webp') . '" fetchPriority="high" media="(min-width: 640px)"/>' . "\n";
     }
+    /* The page's stylesheet is written into the page itself (about 17 KB compressed) instead of linked: the first paint,
+       including the hero photo, no longer waits for a second download. Font paths are made absolute. */
+    $css_text = is_readable($css) ? (string) file_get_contents($css) : '';
+    if ($css_text !== '') {
+        $css_text = str_replace('url(fonts/', 'url(' . $base . 'fonts/', $css_text);
+        echo '<style id="ft-home-css">' . str_ireplace('</style', '<\/style', $css_text) . '</style>' . "\n";
+    } else {
+        echo '<link rel="stylesheet" href="' . esc_url($base . 'home.css?ver=' . $ver($css)) . '"/>' . "\n";
+    }
+    /* Hero photo drift: the photo is shown still (at the animation's first frame, so nothing jumps) until the page has
+       loaded, then starts drifting. Visitors who prefer reduced motion never get the drift. */
+    echo '<style id="ft-hero-drift">.ft-floor-drift{animation:none;will-change:auto;transform:scale(1.03) translate(-1%)}'
+        . 'html.ft-loaded .ft-floor-drift{will-change:transform;animation:30s ease-in-out infinite alternate ft-floor-drift}'
+        . '@media (prefers-reduced-motion:reduce){html.ft-loaded .ft-floor-drift{animation:none;will-change:auto}}</style>' . "\n";
+    echo '<script id="ft-hero-drift-js">(function(){function go(){setTimeout(function(){document.documentElement.classList.add("ft-loaded");},300);}'
+        . 'if(document.readyState==="complete")go();else window.addEventListener("load",go);})();</script>' . "\n";
 ?>
 <?php
     /* What the homepage app added after loading: favicon, Meta Pixel and Google Analytics 4 (settings / Integrations). */
@@ -102,7 +154,7 @@ function ft_native_home_html() {
     if (($s['chat_script_src'] ?? '') !== '') {
         echo '<script' . (($s['chat_script_id'] ?? '') !== '' ? ' id="' . esc_attr($s['chat_script_id']) . '"' : ' id="ft-chat-widget"') . ' src="' . esc_url($s['chat_script_src']) . '" defer></script>';
     }
-    ?><script defer type="text/javascript" src="//cdn.callrail.com/companies/658737536/fbd71403ba8790455742/12/swap.js"></script>
+    ?><script defer type="text/javascript" src="https://cdn.callrail.com/companies/658737536/fbd71403ba8790455742/12/swap.js"></script>
 <script src="<?php echo esc_url($base . 'home.js?ver=' . $ver($js)); ?>" defer></script>
 </body></html><?php
     return (string) ob_get_clean();

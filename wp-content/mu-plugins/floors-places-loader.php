@@ -51,18 +51,26 @@ function ft_readable_text_on($hex, $dark = '#1e1311', $light = '#ffffff') {
 
 /*
  * Third-party script gate (speed).
- * Tag managers, pixels, the chat widget and other outside services load their heavy files on the visitor's first
- * scroll, tap, click or key press, or 8 seconds after the page has loaded, whichever comes first. The small inline
- * tracking stubs (dataLayer, gtag(), fbq()) still run straight away and queue every event, so nothing is lost; only
- * visitors who leave within ~8 seconds without scrolling or touching the page are not counted. CallRail is NOT delayed
- * (it swaps the phone number). Printed as the first thing in <head> on every page.
+ * Tag managers, pixels, CallRail, the chat widget and other outside services load their files only on the visitor's
+ * first scroll, tap, click, key press or mouse move, so none of them is part of the page load (or of PageSpeed's test,
+ * which never touches the page). The small inline tracking stubs (dataLayer, gtag(), fbq()) still run straight away and
+ * queue every event, so nothing is lost once the files load. Tracking and CallRail also load by themselves
+ * FT_GATE_FALLBACK_MS after the page has loaded (for visitors who read without touching anything); the chat widget never.
+ * Tradeoff: a visitor who leaves before interacting (and before the fallback) is not counted, and CallRail swaps the
+ * phone number only after the first interaction - if that first interaction is tapping the phone number, the call goes
+ * to the number printed on the page (the site's main number), not a CallRail tracking number.
+ * Printed as the first thing in <head> on every page.
  */
+if (!defined('FT_GATE_FALLBACK_MS')) {
+    define('FT_GATE_FALLBACK_MS', 20000); // 0 = first interaction only, no fallback
+}
+
 function ft_third_party_gate_hosts() {
-    return 'googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|app\.floorstoday\.ca/modules/chatbot|connectxmedia\.com|moregoodreviews\.com|openai\.com';
+    return 'googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|app\.floorstoday\.ca/modules/chatbot|connectxmedia\.com|moregoodreviews\.com|openai\.com|cdn\.callrail\.com';
 }
 
 /*
- * Held services that wait for the visitor's first input only, never the 8-second timer: the chat widget (it pulls in
+ * Held services that wait for the visitor's first input only, never the fallback timer: the chat widget (it pulls in
  * jQuery and all of Font Awesome, and only matters to someone who is using the page). Tracking stays on the timer.
  */
 function ft_third_party_gate_input_only_hosts() {
@@ -76,7 +84,7 @@ function ft_third_party_gate_input_only_hosts() {
 function ft_third_party_gate_js() {
     return '(function(){if(window.__ftGate)return;window.__ftGate=1;'
         . 'var re=new RegExp(' . wp_json_encode(ft_third_party_gate_hosts()) . '),late=new RegExp(' . wp_json_encode(ft_third_party_gate_input_only_hosts()) . '),q=[],go=false,goAll=false,busy=false;'
-        . 'var ap=Node.prototype.appendChild,ib=Node.prototype.insertBefore,ev=["pointerdown","keydown","touchstart","scroll","wheel","mousemove"];'
+        . 'var ap=Node.prototype.appendChild,ib=Node.prototype.insertBefore,ev=["pointerdown","click","keydown","touchstart","scroll","wheel","mousemove"];'
         // go = the timer (or input) opened the gate; goAll = the visitor interacted, so input-only services may load too.
         . 'function ready(src){return goAll||(go&&!late.test(src));}'
         . 'function hold(el){return !!(el&&el.tagName==="SCRIPT"&&el.src&&re.test(el.src)&&!ready(el.src));}'
@@ -96,7 +104,7 @@ function ft_third_party_gate_js() {
         . 'function onInput(){release(true);}'
         . 'window.ftReleaseScripts=onInput;'
         . 'ev.forEach(function(e){window.addEventListener(e,onInput,{capture:true,passive:true});});'
-        . 'function timer(){setTimeout(function(){release(false);},8000);}if(document.readyState==="complete")timer();else window.addEventListener("load",timer);'
+        . ((int) FT_GATE_FALLBACK_MS > 0 ? 'function timer(){setTimeout(function(){release(false);},' . (int) FT_GATE_FALLBACK_MS . ');}if(document.readyState==="complete")timer();else window.addEventListener("load",timer);' : '')
         . '})();';
 }
 
@@ -108,7 +116,7 @@ add_action('wp_head', function () {
     echo '<script id="ft-gate">' . ft_third_party_gate_js() . "</script>\n";
 }, -10000);
 
-/* Static <script src> tags from those services in the page HTML wait for the gate too (CallRail excluded). */
+/* Static <script src> tags from those services in the page HTML wait for the gate too. */
 function ft_third_party_gate_html($html) {
     $re = '#<script\b([^>]*?)\bsrc=(["\'])((?:https?:)?//[^"\']*(?:' . ft_third_party_gate_hosts() . ')[^"\']*)\2([^>]*)>\s*</script>#i';
     return preg_replace_callback($re, function ($m) {

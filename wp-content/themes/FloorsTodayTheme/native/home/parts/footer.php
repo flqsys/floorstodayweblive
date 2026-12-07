@@ -39,7 +39,7 @@ $by_at = $credit_url !== '' ? strripos($copyright, ' by ') : false;
 $credit_name = $by_at !== false ? substr($copyright, $by_at + 4) : '';
 $bg = 'background:linear-gradient(' . ($s['footer_bg_location'] ?? '') . ', ' . ($s['footer_bg_color_1'] ?? '') . ', ' . ($s['footer_bg_color_2'] ?? '') . ')';
 $col = function ($title, $items, $extra = '') {
-    $h = '<div class="hidden lg:block' . $extra . '"><h4 class="font-semibold mb-4">' . esc_html($title) . '</h4><ul class="space-y-3">';
+    $h = '<div class="hidden lg:block' . $extra . '"><h3 class="font-semibold mb-4">' . esc_html($title) . '</h3><ul class="space-y-3">';
     foreach ($items as $l) {
         $h .= '<li><a href="' . esc_url($l['url']) . '" class="text-sm text-background/70 hover:text-background lg:whitespace-nowrap">' . esc_html($l['label']) . '</a></li>';
     }
@@ -52,7 +52,7 @@ $nav = array_map(function ($i) {
 /* Newsletter block (the app inserts it right above the footer). */
 echo function_exists('ft_next_newsletter_cta_shortcode') ? ft_next_newsletter_cta_shortcode(['title_color' => '#000000', 'subtitle_color' => '#334155']) : '';
 ?><footer class="text-background" style="<?php echo esc_attr($bg); ?>" role="contentinfo"><div class="mx-auto max-w-[1340px] px-4 py-10 sm:py-12"><div class="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[minmax(320px,1.7fr)_repeat(4,minmax(max-content,1fr))] lg:gap-x-8"><div class="col-span-2 flex flex-col items-center text-center lg:col-span-1 lg:items-start lg:text-left"><a href="/" class="inline-flex items-center text-2xl font-bold"><?php
-if (($s['logo_image'] ?? '') !== '') : ?><img src="<?php echo esc_url($s['logo_image']); ?>" alt="<?php echo esc_attr($s['logo_text'] ?? ''); ?>" width="250" height="80" class="h-auto object-contain" style="width:<?php echo esc_attr($s['logo_size'] ?? ''); ?>;max-width:100%" loading="eager" fetchPriority="high"/><?php
+if (($s['logo_image'] ?? '') !== '') : ?><img src="<?php echo esc_url($s['logo_image']); ?>" alt="<?php echo esc_attr($s['logo_text'] ?? ''); ?>"<?php echo ft_home_srcset_attrs($s['logo_image'] ?? '', [250, 500], preg_match('/^\d+px$/', (string) ($s['logo_size'] ?? '')) ? $s['logo_size'] : '250px'); ?> width="250" height="63" class="h-auto object-contain" style="width:<?php echo esc_attr($s['logo_size'] ?? ''); ?>;max-width:100%" loading="lazy" decoding="async"/><?php
 else : ?><span><?php echo esc_html($s['logo_text'] ?? ''); ?></span><?php endif; ?></a><p class="mt-4 text-sm text-background/70 leading-relaxed"><?php echo esc_html($s['footer_about'] ?? ''); ?></p><?php
 if ($social) : ?><div class="mt-6 flex items-center justify-center gap-3 lg:justify-start"><?php
     foreach ($social as $label => $url) : ?><a href="<?php echo esc_url($url); ?>" class="flex h-10 w-10 min-w-10 max-w-10 shrink-0 basis-10 aspect-square items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:border-secondary hover:bg-secondary hover:text-secondary-foreground sm:h-8 sm:w-8 sm:min-w-8 sm:max-w-8 sm:basis-8" aria-label="<?php echo esc_attr($label); ?>" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><path fill="currentColor" d="<?php echo esc_attr($social_svg[$label]); ?>"></path></svg></a><?php

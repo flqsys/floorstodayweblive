@@ -249,7 +249,7 @@ function ft_sec_csp(): string {
         "style-src 'self' 'unsafe-inline' https://app.floorstoday.ca https://fonts.googleapis.com https://cdnjs.cloudflare.com",
         "img-src 'self' data: blob: $s3 https://s.w.org https://app.floorstoday.ca https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google.ca https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com https://*.callrail.com https://i.ytimg.com https://images.connectxmedia.com",
         "font-src 'self' data: https://app.floorstoday.ca https://fonts.gstatic.com https://cdnjs.cloudflare.com",
-        "connect-src 'self' $s3 https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://maps.googleapis.com https://www.facebook.com https://*.callrail.com https://app.floorstoday.ca https://cloudflareinsights.com https://tag.connectxmedia.com https://*.openai.com https://api.moregoodreviews.com",
+        "connect-src 'self' $s3 https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://maps.googleapis.com https://www.facebook.com https://*.callrail.com https://app.floorstoday.ca https://cloudflareinsights.com https://tag.connectxmedia.com https://*.openai.com https://api.moregoodreviews.com https://*.doubleclick.net https://www.google.com",
         "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://www.facebook.com https://challenges.cloudflare.com https://app.floorstoday.ca https://www.googletagmanager.com",
         "media-src 'self' $s3 https://app.floorstoday.ca",
         "worker-src 'self' blob:",

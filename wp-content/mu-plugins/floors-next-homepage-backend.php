@@ -317,7 +317,7 @@ function ft_next_homepage_defaults() {
         'newsletter_details_text' => 'Complete the short form in the newsletter section to receive the latest flooring deals, project tips, and details about your $300 store credit.',
         'warranty_popup_title' => '3 Year Warranty',
         'warranty_details_content' => 'Our 3-year warranty covers manufacturing defects and installation workmanship. Contact us within the warranty period for a free inspection and repair.',
-        'warranty_see_more_text' => 'See More',
+        'warranty_see_more_text' => 'View full warranty terms',
         'warranty_see_more_url' => '',
         'footer_about' => "We believe in transparent pricing. That's why our all-inclusive estimates include every essential detail in delivering a seamless flooring experience with no unexpected costs.",
         'footer_about_title' => 'About Us',
@@ -1318,7 +1318,7 @@ add_action('template_redirect', function () {
     $seo_tags = "\n"
         . '<title>' . esc_html($seo_title) . '</title>' . "\n"
         . ($ft_native_home ? '' : '<script>window.__FT_HOMEPAGE_SETTINGS__=' . $initial_settings . ';window.__FT_NCTA_HTML__=' . $ncta_json . ';</script>' . "\n") // the native page has no React to read these
-        . ($settings['logo_image']
+        . ($settings['logo_image'] && !$ft_native_home // the native page's header logo is early in the page (and may use smaller copies), no preload needed
             ? '<link rel="preload" as="image" href="' . esc_url($settings['logo_image']) . '" fetchpriority="high">' . "\n"
             : '')
         . '<meta name="description" content="' . esc_attr($seo_description) . '">' . "\n"
@@ -1448,7 +1448,7 @@ add_action('template_redirect', function () {
     }
 
     // Third-party script gate goes first in <head> (see floors-places-loader.php): outside services load on the
-    // first interaction or 8s after load.
+    // first interaction (tracking and CallRail also after a fallback, see FT_GATE_FALLBACK_MS).
     if (function_exists('ft_third_party_gate_js')) {
         $html = preg_replace('/<head(\s[^>]*)?>/i', '$0' . str_replace('$', '\\$', '<script id="ft-gate">' . ft_third_party_gate_js() . '</script>'), $html, 1);
     }
@@ -3749,7 +3749,7 @@ function ft_next_homepage_render_admin() {
                             <div class="ft-next-inline-grid ft-next-inline-grid--2">
                                 <label>
                                     "See More" button label
-                                    <input name="warranty_see_more_text" type="text" placeholder="See More" value="<?php echo esc_attr($settings['warranty_see_more_text']); ?>">
+                                    <input name="warranty_see_more_text" type="text" placeholder="View full warranty terms" value="<?php echo esc_attr($settings['warranty_see_more_text']); ?>">
                                 </label>
                                 <label>
                                     "See More" button URL (slug or full URL)
@@ -4840,6 +4840,7 @@ function ft_next_footer_shortcode() {
                 gap: 30px;
                 padding: 48px 0 38px;
             }
+            .ft-sh-footer-col h3,
             .ft-sh-footer-col h4 {
                 margin: 0 0 16px;
                 color: #fff;
@@ -5066,7 +5067,7 @@ function ft_next_footer_shortcode() {
                     </div>
                 </div>
                 <div class="ft-sh-footer-col">
-                    <h4><?php echo esc_html($settings['footer_about_title'] ?? 'About Us'); ?></h4>
+                    <h3><?php echo esc_html($settings['footer_about_title'] ?? 'About Us'); ?></h3>
                     <ul class="ft-sh-footer-list">
                         <?php foreach ($about_links as $link) : ?>
                             <li><a href="<?php echo esc_url($link['url']); ?>"><?php echo esc_html($link['label']); ?></a></li>
@@ -5074,7 +5075,7 @@ function ft_next_footer_shortcode() {
                     </ul>
                 </div>
                 <div class="ft-sh-footer-col">
-                    <h4><?php echo esc_html($settings['footer_categories_title'] ?? 'Categories'); ?></h4>
+                    <h3><?php echo esc_html($settings['footer_categories_title'] ?? 'Categories'); ?></h3>
                     <ul class="ft-sh-footer-list">
                         <?php foreach ($categories as $category) :
                             $name = trim((string) ($category['name'] ?? ''));
@@ -5090,7 +5091,7 @@ function ft_next_footer_shortcode() {
                     </ul>
                 </div>
                 <div class="ft-sh-footer-col">
-                    <h4><?php echo esc_html($settings['footer_help_title'] ?? 'Help Area'); ?></h4>
+                    <h3><?php echo esc_html($settings['footer_help_title'] ?? 'Help Area'); ?></h3>
                     <ul class="ft-sh-footer-list">
                         <?php foreach ($help_links as $link) : ?>
                             <li><a href="<?php echo esc_url($link['url']); ?>"><?php echo esc_html($link['label']); ?></a></li>
@@ -5098,7 +5099,7 @@ function ft_next_footer_shortcode() {
                     </ul>
                 </div>
                 <div class="ft-sh-footer-col">
-                    <h4><?php echo esc_html($settings['footer_policies_title'] ?? 'Our Policies'); ?></h4>
+                    <h3><?php echo esc_html($settings['footer_policies_title'] ?? 'Our Policies'); ?></h3>
                     <ul class="ft-sh-footer-list">
                         <?php foreach ($policy_links as $link) : ?>
                             <li><a href="<?php echo esc_url($link['url']); ?>"><?php echo esc_html($link['label']); ?></a></li>
@@ -5962,7 +5963,14 @@ function ft_next_newsletter_cta_shortcode( $atts = [] ) {
                     ? $warranty_raw_url
                     : home_url('/' . ltrim($warranty_raw_url, '/'));
             ?>
-            <a href="<?php echo esc_url($warranty_href); ?>" class="ft-ncta-warranty-more" target="_blank" rel="noopener noreferrer"><?php echo esc_html($settings['warranty_see_more_text'] ?: 'See More'); ?></a>
+            <a href="<?php echo esc_url($warranty_href); ?>" class="ft-ncta-warranty-more" target="_blank" rel="noopener noreferrer"><?php
+                // Search engines need link text that says where it goes: a bare "See More" / "Learn More" is shown as
+                // "View full warranty terms" (any other wording set in the settings is kept).
+                $warranty_more = trim((string) $settings['warranty_see_more_text']);
+                if ($warranty_more === '' || preg_match('/^(see|learn|read|view)?\s*more\.?$|^(click here|here|details|more info)\.?$/i', $warranty_more)) {
+                    $warranty_more = 'View full warranty terms';
+                }
+                echo esc_html($warranty_more); ?></a>
             <?php endif; ?>
         </div>
     </div>
