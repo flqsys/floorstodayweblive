@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: Floors Today Next Homepage Backend
- * Description: WordPress settings and REST data for the Next.js homepage front end.
+ * Plugin Name: Floors Today Homepage Backend
+ * Description: Homepage settings, shared header/footer, newsletter box and booking form shortcodes.
  * Version: 0.1.0
  */
 
@@ -200,7 +200,7 @@ function ft_next_homepage_defaults() {
         'hero_show_background' => '1',
         'hero_show_overlay' => '1',
         'hero_overlay_opacity' => '0.72',
-        'hero_variant' => 'classic',
+        'hero_variant' => 'estimate',
         'promo_bar_show' => '1',
         'promo_bar_title' => 'Limited-Time Flooring Sale',
         'promo_bar_text' => 'Up to 50% off select hardwood, engineered hardwood, vinyl, laminate & carpet flooring.',
@@ -484,6 +484,9 @@ function ft_next_homepage_settings() {
     }
     $settings['chat_script_src'] = $chat_src;
     $settings['chat_script_id']  = $chat_id;
+
+    // Only the "estimate form" hero exists now (the classic hero was part of the removed Next.js homepage).
+    $settings['hero_variant'] = 'estimate';
 
     return $settings;
 }
@@ -1166,8 +1169,8 @@ function ft_next_sendy_subscribe($email, $name = '', $phone = '', $referrer = ''
 }
 add_action('admin_menu', function () {
     add_menu_page(
-        'Next Homepage',
-        'Next Homepage',
+        'Homepage',
+        'Homepage',
         'manage_options',
         'ft-next-homepage',
         'ft_next_homepage_render_admin',
@@ -1195,57 +1198,21 @@ add_filter('redirect_canonical', function ($redirect_url) {
     return $redirect_url;
 });
 
-// Next.js's client router fetches RSC prefetch/cache-refresh payloads
-// (__next*.txt, index.txt) relative to the current page URL, i.e. at the
-// site root - not under the /public asset basePath, even though this site
-// exports with basePath=/public. Confirmed via real 404s in production
-// console logs (GET /__next._index.txt, /__next._head.txt, etc.) that
-// broke without this. Serve them from public/ when requested at root.
-add_action('template_redirect', function () {
-    $request_path = (string) wp_parse_url(wp_unslash($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
-    $basename     = basename($request_path);
-
-    if (!preg_match('/^(?:__next[._]|__PAGE__|index\.txt$)/i', $basename)) {
-        return;
-    }
-
-    $file = trailingslashit(ABSPATH) . 'public/' . $basename;
-
-    if (!is_readable($file)) {
-        return;
-    }
-
-    $content = file_get_contents($file);
-    if ($content === false) {
-        return;
-    }
-
-    status_header(200);
-    header('Content-Type: text/plain; charset=utf-8');
-    header('Cache-Control: no-cache, no-store, must-revalidate');
-    header('X-Robots-Tag: noindex');
-    echo $content;
-    exit;
-}, 5);
-
 add_action('template_redirect', function () {
     if (!is_front_page() || is_admin() || wp_doing_ajax() || wp_is_json_request() || isset($_GET['elementor-preview']) || is_preview() || is_customize_preview()) {
         return;
     }
 
     // Native homepage (theme template, Appearance > Native Pages > Homepage): the page body is built by the theme and
-    // then gets exactly the same head tags, tracking and scripts below as the Next export.
-    // Only the "estimate form" hero layout is built natively; the classic hero layout keeps using the Next export.
-    $ft_native_home = function_exists('ft_native_current') && ft_native_current() === 'home' && function_exists('ft_native_home_html')
-        && ((ft_next_homepage_settings()['hero_variant'] ?? '') === 'estimate');
+    // then gets the head tags, tracking and scripts below. The old Next.js homepage export is gone; with the native
+    // homepage switched off, WordPress shows its normal front page.
+    $ft_native_home = function_exists('ft_native_current') && ft_native_current() === 'home' && function_exists('ft_native_home_html');
 
-    $homepage_file = trailingslashit(ABSPATH) . 'public/index.html';
-
-    if (!$ft_native_home && !is_readable($homepage_file)) {
+    if (!$ft_native_home) {
         return;
     }
 
-    $html = $ft_native_home ? ft_native_home_html() : file_get_contents($homepage_file);
+    $html = ft_native_home_html();
 
     if ($html === false) {
         return;
@@ -1341,7 +1308,7 @@ add_action('template_redirect', function () {
         $seo_tags .= '<script>' . ft_places_loader_js($gplaces_key) . '</script>' . "\n"; // Maps loads on the first tap/click/key, not with the page
     }
 
-    $html = str_replace('</head>', $seo_tags . ft_next_homepage_runtime_bridge($settings, !$ft_native_home) . '</head>', $html);
+    $html = str_replace('</head>', $seo_tags . ft_next_homepage_runtime_bridge($settings, false) . '</head>', $html);
 
     $schema = ft_next_homepage_local_business_schema($settings, $seo_canonical, $seo_description, $seo_og_image);
     $schema_script = '<script type="application/ld+json" id="ft-home-schema">'
@@ -2664,9 +2631,7 @@ add_action('admin_post_ft_next_homepage_save', function () {
     $data['google_ads_embed_code'] = isset($_POST['google_ads_embed_code']) ? wp_unslash($_POST['google_ads_embed_code']) : ($current['google_ads_embed_code'] ?? '');
     $data['hero_show_background'] = isset($_POST['hero_show_background']) ? '1' : '0';
     $data['hero_show_overlay'] = isset($_POST['hero_show_overlay']) ? '1' : '0';
-    $data['hero_variant'] = isset($_POST['hero_variant'])
-        ? (sanitize_key(wp_unslash($_POST['hero_variant'])) === 'estimate' ? 'estimate' : 'classic')
-        : ($current['hero_variant'] ?? 'classic');
+    $data['hero_variant'] = 'estimate';
 
     // Hero images library for the Estimate form layout. The selected image must
     // be one of the saved images; anything else falls back to the built-in photo.
@@ -2948,7 +2913,6 @@ function ft_next_homepage_utm_links() {
 
 function ft_next_homepage_render_admin() {
     $settings = ft_next_homepage_settings();
-    $endpoint = rest_url('floors-today/v1/homepage');
     $frontend_url = ft_next_homepage_frontend_url();
     ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -2959,17 +2923,11 @@ function ft_next_homepage_render_admin() {
 
         <div class="ft-next-hero">
             <div>
-                <h1>Next Homepage</h1>
-                <p class="ft-next-muted">Edit the content, colors, and settings used by the Next.js front end.</p>
+                <h1>Homepage</h1>
+                <p class="ft-next-muted">Edit the homepage content, colors, and site-wide settings.</p>
                 <nav class="ft-next-quicknav" aria-label="Homepage sections">
                     <a href="<?php echo esc_url($frontend_url); ?>" target="_blank" rel="noopener" style="background:#155f99;color:#fff;border-color:#155f99;">&#x1F441; View Homepage</a>
                 </nav>
-            </div>
-            <div class="ft-next-endpoint">
-                <strong>Connected front end</strong>
-                <code><a href="<?php echo esc_url($frontend_url); ?>" target="_blank" rel="noopener"><?php echo esc_html($frontend_url); ?></a></code>
-                <strong style="display:block;margin-top:12px;">REST endpoint</strong>
-                <code><?php echo esc_html($endpoint); ?></code>
             </div>
         </div>
 
@@ -3140,17 +3098,6 @@ function ft_next_homepage_render_admin() {
                             <div class="ft-next-repeater-item ft-next-repeater-item--hero">
                                 <h3>Hero settings</h3>
                                 <div class="ft-next-field-stack">
-                                    <div class="ft-next-subgroup">
-                                        <h4>Hero layout</h4>
-                                        <p class="description"><strong>Both layouts</strong> use parts 1&ndash;3. The <strong>light hero</strong> (Estimate form) also uses parts 4 and 5. <strong>Classic</strong> also uses the background image on the right.</p>
-                                        <label>
-                                            Layout
-                                            <select name="hero_variant">
-                                                <option value="classic" <?php selected($settings['hero_variant'] ?? 'classic', 'classic'); ?>>Classic &mdash; image hero with the CRM estimate form embed</option>
-                                                <option value="estimate" <?php selected($settings['hero_variant'] ?? 'classic', 'estimate'); ?>>Estimate form &mdash; light hero with the built-in 3-step form</option>
-                                            </select>
-                                        </label>
-                                    </div>
                                     <div class="ft-next-subgroup">
                                         <h4>1. Title &amp; text</h4>
                                         <p class="description">Desktop and tablet. Phones have their own title and text in part 5.</p>
@@ -3997,7 +3944,7 @@ function ft_next_homepage_render_admin() {
             </div>
 
             <div class="ft-next-actions">
-                <a class="button" href="<?php echo esc_url($frontend_url); ?>" target="_blank" rel="noopener">View Front End</a>
+                <a class="button" href="<?php echo esc_url($frontend_url); ?>" target="_blank" rel="noopener">View Homepage</a>
                 <?php submit_button('Save Settings', 'primary', 'submit', false); ?>
             </div>
         </form>
@@ -6775,43 +6722,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <?php
 });
 
-add_action('rest_api_init', function () {
-    register_rest_route('floors-today/v1', '/homepage', [
-        'methods' => 'GET',
-        'permission_callback' => '__return_true',
-        'callback' => function () {
-            $saved = get_option(FT_NEXT_HOME_OPTION, null);
+// The old /wp-json/floors-today/v1/homepage feed (it only served the removed Next.js homepage) is gone.
 
-            if (!is_array($saved) || empty($saved)) {
-                return new WP_Error(
-                    'ft_next_homepage_missing_settings',
-                    'Homepage settings have not been saved for this WordPress install.',
-                    ['status' => 503]
-                );
-            }
-
-            $response = ft_next_homepage_settings();
-
-            // Estimate form: shortcode vs raw embed code is a toggle in the
-            // admin (estimate_form_use_shortcode), but the homepage itself
-            // just reads a single estimate_form_embed_code value (see
-            // EstimateFormEmbed in hero-section.tsx) - resolved here, on the
-            // response only, so the admin page's own textarea still shows
-            // exactly what was typed/saved rather than the rendered output.
-            if (!empty($response['estimate_form_use_shortcode']) && trim((string) ($response['estimate_form_shortcode'] ?? '')) !== '') {
-                $response['estimate_form_embed_code'] = do_shortcode($response['estimate_form_shortcode']);
-            }
-
-            // Thank-you page the booking form goes to after a lead (Form
-            // Settings). The homepage hero forms use the same one, so ad
-            // conversions on that page keep counting whichever hero is on.
-            $inbox_settings = function_exists('ft_inbox_settings') ? ft_inbox_settings() : [];
-            $response['booking_form_redirect_url'] = (string) ($inbox_settings['booking_form_redirect_url'] ?? '');
-
-            return rest_ensure_response($response);
-        },
-    ]);
-});
 
 
 

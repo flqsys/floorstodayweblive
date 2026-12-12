@@ -563,3 +563,25 @@ function ftn_import_blog_from_elementor($overwrite = false) {
     ftn_import_set('ftn_blog_load_more', $load_more, $overwrite, $log, 'ft_blog_layout', 'Blog');
     return $log;
 }
+
+/**
+ * Pages with their own native template never print the big editor's text (it is the old
+ * Elementor copy). Hide the editor there so nobody edits text that never shows on the page.
+ * The stored text is kept, not deleted.
+ */
+add_action('load-post.php', function () {
+    $page = get_post((int) ($_GET['post'] ?? 0));
+    if (!$page || $page->post_type !== 'page') {
+        return;
+    }
+    $part = 'page-' . $page->post_name;
+    if (!is_readable(FT_NATIVE_DIR . '/templates/' . $part . '.php') || !ft_native_is_on($part)) {
+        return;
+    }
+    remove_post_type_support('page', 'editor');
+    add_action('edit_form_after_title', function () {
+        echo '<div class="notice notice-info inline" style="margin:15px 0"><p><strong>This page uses its own layout.</strong> '
+            . 'Edit its text, FAQs and images in the sections below (Hero, Process, FAQs and the other tabs). '
+            . 'The old text editor is hidden because nothing in it shows on the page.</p></div>';
+    });
+});
