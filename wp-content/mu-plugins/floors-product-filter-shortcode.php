@@ -339,6 +339,25 @@ function ft_pf_shortcode($atts) {
     $data['categoryFieldValueBlocklist'] = (object) ft_pf_category_field_value_blocklist();
     $instance_id = wp_unique_id('ft-product-filter-');
 
+    // Category pages (/categories/x/ and /categories/x/page/N/): the current page's products are printed in the
+    // HTML as real links, with numbered page links under them, so search engines can reach every product.
+    $start_page = 1;
+    $server_cards = [];
+    $page_links = [];
+    if ($fixed_category !== '' && is_tax('categories', $fixed_category)) {
+        $total_pages = (int) ceil(count($data['products']) / $per_page);
+        $start_page = min(max(1, (int) get_query_var('paged')), max(1, $total_pages));
+        $server_cards = array_slice($data['products'], ($start_page - 1) * $per_page, $per_page);
+        if ($total_pages > 1) {
+            $term_link = get_term_link($fixed_category, 'categories');
+            if (!is_wp_error($term_link)) {
+                for ($i = 1; $i <= $total_pages; $i++) {
+                    $page_links[$i] = $i === 1 ? $term_link : user_trailingslashit(trailingslashit($term_link) . 'page/' . $i);
+                }
+            }
+        }
+    }
+
     ob_start();
 
     if (!$assets_printed) {
@@ -908,8 +927,45 @@ function ft_pf_shortcode($atts) {
             .ft-pf__load-more[hidden] {
                 display: none !important;
             }
+            /* Numbered page links (category pages): real <a> links so search engines reach every product. */
+            .ft-pf__pages {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+                margin-top: 22px;
+            }
+            .ft-pf__pages[hidden] { display: none !important; }
+            .ft-pf__pages a,
+            .ft-pf__pages span {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 36px;
+                height: 36px;
+                padding: 0 10px;
+                border: 1px solid #d9dee7;
+                border-radius: 999px;
+                color: #334155;
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 1;
+                text-decoration: none;
+            }
+            .ft-pf__pages a:hover,
+            .ft-pf__pages a:focus-visible {
+                border-color: var(--ft-pf-primary);
+                color: var(--ft-pf-primary);
+                outline: none;
+            }
+            .ft-pf__pages .is-current {
+                background: var(--ft-pf-primary);
+                border-color: var(--ft-pf-primary);
+                color: #fff;
+            }
             .ft-pf.is-empty .ft-pf__empty { display: block; }
             .ft-pf.is-empty .ft-pf__grid,
+            .ft-pf.is-empty .ft-pf__pages,
             .ft-pf.is-empty .ft-pf__load-wrap { display: none; }
             /* "Shop all" progressive mode: only Category shows at first -
                every other field is hidden until a category is picked. JS
@@ -1190,6 +1246,11 @@ function ft_pf_shortcode($atts) {
                     var filterBackdrop = root.querySelector('.ft-pf__backdrop');
                     var perPage = Number(root.dataset.perPage || 15);
                     var visibleLimit = perPage;
+                    // On /categories/x/page/N/ the list starts at that page's products (matches the
+                    // server-rendered cards); any filter or search starts again from the first product.
+                    var startIndex = Math.max(0, (Number(root.dataset.startPage || 1) - 1) * perPage);
+                    var firstApply = true;
+                    var pagesNav = root.querySelector('.ft-pf__pages');
                     var lastFiltered = [];
                     var initialCategory = root.dataset.initialCategory || '';
                     var fixedCategory = root.dataset.fixedCategory || '';
@@ -1436,6 +1497,8 @@ function ft_pf_shortcode($atts) {
                     }
 
                     function apply(scrollToTop) {
+                        if (!firstApply) startIndex = 0;
+                        firstApply = false;
                         visibleLimit = perPage;
                         render();
                         if (scrollToTop) {
@@ -1554,12 +1617,19 @@ function ft_pf_shortcode($atts) {
                             });
                         }
 
+                        // Page links only make sense for the full, unfiltered list.
+                        var isFiltered = !!searchTerm || Object.keys(data.fields).some(function (key) {
+                            return selectedValues(root, key).length > 0 || !!selectedSelect(root, key);
+                        });
+                        if (startIndex >= lastFiltered.length) startIndex = 0;
+
                         animateGridUpdate(function () {
-                            grid.innerHTML = lastFiltered.slice(0, visibleLimit).map(renderCard).join('');
+                            grid.innerHTML = lastFiltered.slice(startIndex, startIndex + visibleLimit).map(renderCard).join('');
                             observeCardImages();
                             count.innerHTML = '<i class="fa-solid fa-box-archive" aria-hidden="true"></i><span>' + lastFiltered.length + ' product' + (lastFiltered.length === 1 ? '' : 's') + '</span>';
                             root.classList.toggle('is-empty', lastFiltered.length === 0);
-                            if (loadMore) loadMore.hidden = visibleLimit >= lastFiltered.length;
+                            if (loadMore) loadMore.hidden = startIndex + visibleLimit >= lastFiltered.length;
+                            if (pagesNav) pagesNav.hidden = isFiltered;
                         });
                     }
 
@@ -1685,9 +1755,9 @@ function ft_pf_shortcode($atts) {
                     if (loadMore) {
                         loadMore.addEventListener('click', function () {
                             visibleLimit += perPage;
-                            grid.innerHTML = lastFiltered.slice(0, visibleLimit).map(renderCard).join('');
+                            grid.innerHTML = lastFiltered.slice(startIndex, startIndex + visibleLimit).map(renderCard).join('');
                             observeCardImages();
-                            loadMore.hidden = visibleLimit >= lastFiltered.length;
+                            loadMore.hidden = startIndex + visibleLimit >= lastFiltered.length;
                         });
                     }
 
@@ -1712,7 +1782,7 @@ function ft_pf_shortcode($atts) {
     }
 
     ?>
-    <div id="<?php echo esc_attr($instance_id); ?>" class="ft-pf" data-layout="<?php echo esc_attr($layout); ?>" data-per-page="<?php echo esc_attr($per_page); ?>" data-initial-category="<?php echo esc_attr(sanitize_title($atts['category'])); ?>" data-fixed-category="<?php echo esc_attr($fixed_category); ?>" data-progressive="<?php echo $is_progressive ? '1' : '0'; ?>" style="<?php echo esc_attr('--ft-pf-columns:' . $columns . ';--ft-pf-gap:' . $gap . 'px;'); ?>">
+    <div id="<?php echo esc_attr($instance_id); ?>" class="ft-pf" data-layout="<?php echo esc_attr($layout); ?>" data-per-page="<?php echo esc_attr($per_page); ?>" data-initial-category="<?php echo esc_attr(sanitize_title($atts['category'])); ?>" data-fixed-category="<?php echo esc_attr($fixed_category); ?>" data-progressive="<?php echo $is_progressive ? '1' : '0'; ?>" data-start-page="<?php echo esc_attr((string) $start_page); ?>" style="<?php echo esc_attr('--ft-pf-columns:' . $columns . ';--ft-pf-gap:' . $gap . 'px;'); ?>">
         <script type="application/json"><?php echo wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?></script>
         <button class="ft-pf__filter-toggle" type="button" aria-expanded="false" aria-controls="<?php echo esc_attr($instance_id . '-panel'); ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18"></path><path d="M6 12h12"></path><path d="M10 19h4"></path></svg>
@@ -1751,10 +1821,27 @@ function ft_pf_shortcode($atts) {
             <?php if ($is_progressive) : ?>
                 <div class="ft-pf__progressive-prompt"><?php esc_html_e('A preview from each category - select a Floor Type to see the full selection.', 'floors-today'); ?></div>
             <?php endif; ?>
-            <div class="ft-pf__grid"></div>
+            <div class="ft-pf__grid"><?php foreach ($server_cards as $product) { echo ft_pf_card_html($product); } ?></div>
             <div class="ft-pf__load-wrap">
                 <button class="ft-pf__load-more" type="button"><?php esc_html_e('Load More', 'floors-today'); ?></button>
             </div>
+            <?php if ($page_links) : ?>
+                <nav class="ft-pf__pages" aria-label="<?php esc_attr_e('Product pages', 'floors-today'); ?>">
+                    <?php if ($start_page > 1) : ?>
+                        <a href="<?php echo esc_url($page_links[$start_page - 1]); ?>" rel="prev" aria-label="<?php esc_attr_e('Previous page', 'floors-today'); ?>">&lsaquo;</a>
+                    <?php endif; ?>
+                    <?php foreach ($page_links as $num => $url) : ?>
+                        <?php if ($num === $start_page) : ?>
+                            <span class="is-current" aria-current="page"><?php echo (int) $num; ?></span>
+                        <?php else : ?>
+                            <a href="<?php echo esc_url($url); ?>"><?php echo (int) $num; ?></a>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    <?php if (isset($page_links[$start_page + 1])) : ?>
+                        <a href="<?php echo esc_url($page_links[$start_page + 1]); ?>" rel="next" aria-label="<?php esc_attr_e('Next page', 'floors-today'); ?>">&rsaquo;</a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
             <div class="ft-pf__empty"><?php esc_html_e('No products match those filters.', 'floors-today'); ?></div>
         </section>
     </div>
@@ -1767,6 +1854,24 @@ function ft_pf_shortcode($atts) {
 
     return ob_get_clean();
 }
+
+// Same markup as renderCard() in the JS, so the server-printed cards look exactly like the ones the script draws.
+function ft_pf_card_html($product) {
+    $title = (string) $product['title'];
+    $image = !empty($product['image'])
+        ? '<span class="ft-pf__image" role="img" aria-label="' . esc_attr($title) . '" data-bg="' . esc_attr($product['image']) . '"></span>'
+        : '<span class="ft-pf__image-placeholder"></span>';
+    return '<a class="ft-pf__card" href="' . esc_url($product['url']) . '">' . $image . '<div class="ft-pf__card-content"><div class="ft-pf__card-title">' . esc_html($title) . '</div></div></a>';
+}
+
+// Category pages list 15 products per page, so WordPress's own page count (page/N/ exists or 404s, rel next/prev)
+// matches the numbered links printed by the filter.
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() && $query->is_main_query() && $query->is_tax('categories')) {
+        $query->set('post_type', 'our-products');
+        $query->set('posts_per_page', 15);
+    }
+});
 
 function ft_pf_render_search($instance_id) {
     ?>
