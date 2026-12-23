@@ -264,8 +264,14 @@ function ftn_posts_cards($per_page, $size = 'medium_large', $read_more = '', $ra
 
 /** Post grid using a card design from templates/parts/ (under each post), with a "Load more" button. */
 function ftn_loop_grid($card_id, $per_page, $load_more = '') {
-    $page = max(1, (int) get_query_var('page'), (int) get_query_var('paged'));
-    $q = new WP_Query(['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => (int) $per_page, 'paged' => $page]);
+    // Page number comes from ?ftn_page=N. On a single post, /2/, ?page=2 and ?paged=2 are sent back to the
+    // post itself by the WordPress canonical redirect, so Load more would only ever get page 1 again.
+    $page = isset($_GET['ftn_page']) ? max(1, (int) $_GET['ftn_page']) : 1;
+    $args = ['post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => (int) $per_page, 'paged' => $page];
+    if (is_singular('post')) {
+        $args['post__not_in'] = [get_queried_object_id()]; // never list the post being viewed
+    }
+    $q = new WP_Query($args);
     $part = FT_NATIVE_DIR . '/templates/parts/loop-' . (int) $card_id . '.php';
     $css = FT_NATIVE_DIR . '/assets/parts/loop-' . (int) $card_id . '.css';
     ob_start();
@@ -281,11 +287,13 @@ function ftn_loop_grid($card_id, $per_page, $load_more = '') {
     }
     echo '</div>';
     if ($q->max_num_pages > 1 && $load_more !== '') {
-        $base = is_singular() ? trailingslashit(get_permalink()) : trailingslashit(get_pagenum_link(1));
-        $next = $page < $q->max_num_pages ? $base . ($page + 1) . '/' : '';
+        $base = is_singular() ? get_permalink() : get_pagenum_link(1);
+        $next = $page < $q->max_num_pages ? add_query_arg('ftn_page', $page + 1, $base) : '';
         echo '<div class="e-load-more-anchor" data-page="' . $page . '" data-max-page="' . (int) $q->max_num_pages . '" data-next-page="' . esc_url($next) . '"></div>';
-        echo '<div class="e-loop__load-more elementor-button-wrapper"><a class="elementor-button elementor-size-sm" role="button"><span class="elementor-button-content-wrapper"><span class="elementor-button-text">' . esc_html($load_more) . '</span></span></a></div>';
-        echo '<div class="e-load-more-message"></div>';
+        if ($next !== '') { // last page (or past it): no button that would do nothing
+            echo '<div class="e-loop__load-more elementor-button-wrapper"><a class="elementor-button elementor-size-sm" role="button"><span class="elementor-button-content-wrapper"><span class="elementor-button-text">' . esc_html($load_more) . '</span></span></a></div>';
+            echo '<div class="e-load-more-message"></div>';
+        }
     }
     return ob_get_clean();
 }
