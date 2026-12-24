@@ -290,6 +290,8 @@
 }
 @media (max-width: 767px) {
   .ft-lp .ft-lp__samples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  /* An odd last card spans the row, wider like the homepage last flooring card. */
+  .ft-lp .ft-lp__samples > .ft-lp__sample:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 8 / 5; }
   .ft-lp__sample-body { padding: 12px; }
   .ft-lp .ft-lp__sample-body h3 { font-size: 14px; }
 }
