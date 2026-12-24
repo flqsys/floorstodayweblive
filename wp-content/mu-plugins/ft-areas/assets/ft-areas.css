@@ -83,11 +83,11 @@
   cursor: pointer; box-shadow: none;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
-.ft-lp .ft-lp__btn:hover { transform: translateY(-1px); }
+.ft-lp .ft-lp__btn:hover { transform: none; } /* site buttons: colour change only, no lift */
 .ft-lp .ft-lp__btn--red { background: var(--ft-red); color: var(--ft-white); box-shadow: 0 8px 20px rgba(220, 38, 38, .22); }
-.ft-lp .ft-lp__btn--red:hover { background: var(--ft-red-hover); color: var(--ft-white); }
+.ft-lp .ft-lp__btn--red:hover { background: var(--ft-red-hover); background: color-mix(in srgb, var(--ft-red) 90%, transparent); color: var(--ft-white); }
 .ft-lp .ft-lp__btn--blue, .ft-lp .ft-lp__btn--navy { background: var(--ft-blue); color: var(--ft-white); }
-.ft-lp .ft-lp__btn--blue:hover, .ft-lp .ft-lp__btn--navy:hover { background: var(--ft-blue-dark); color: var(--ft-white); }
+.ft-lp .ft-lp__btn--blue:hover, .ft-lp .ft-lp__btn--navy:hover { background: var(--ft-blue-dark); background: color-mix(in srgb, var(--ft-blue) 90%, transparent); color: var(--ft-white); }
 .ft-lp .ft-lp__btn--line, .ft-lp .ft-lp__btn--ghost, .ft-lp .ft-lp__btn--outline { background: var(--ft-white); color: var(--ft-blue); border-color: var(--ft-blue-line); }
 .ft-lp .ft-lp__btn--line:hover, .ft-lp .ft-lp__btn--ghost:hover, .ft-lp .ft-lp__btn--outline:hover { border-color: var(--ft-blue); color: var(--ft-blue-dark); }
 .ft-lp .ft-lp__btn--white { background: var(--ft-white); color: var(--ft-blue); }
@@ -373,3 +373,22 @@
 @media (prefers-reduced-motion: reduce) {
   .ft-lp *, .ft-lp *::before, .ft-lp *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/*
+ * Focus: the site's old global button style turns every focused <button> into a blue gradient with white text,
+ * so a clicked FAQ question, tab or Check button stayed "lit". Focused buttons keep their normal look here;
+ * keyboard users still get the focus outline (:focus-visible above).
+ */
+.ft-lp .ft-lp__btn:focus:not(:hover), .ft-lp .ft-lp__tab:focus:not(:hover), .ft-lp .ft-lp__hood:focus:not(:hover),
+.ft-lp .ft-lp__card-book:focus:not(:hover), .ft-lp .ft-lp__faq-q:focus:not(:hover) { background-image: none; }
+.ft-lp .ft-lp__btn--red:focus:not(:hover) { background-color: var(--ft-red); color: var(--ft-white); }
+.ft-lp .ft-lp__btn--blue:focus:not(:hover), .ft-lp .ft-lp__btn--navy:focus:not(:hover) { background-color: var(--ft-blue); color: var(--ft-white); }
+.ft-lp .ft-lp__btn--line:focus:not(:hover), .ft-lp .ft-lp__btn--ghost:focus:not(:hover), .ft-lp .ft-lp__btn--outline:focus:not(:hover),
+.ft-lp .ft-lp__btn--white:focus:not(:hover) { background-color: var(--ft-white); color: var(--ft-blue); }
+.ft-lp .ft-lp__tab:focus:not(:hover), .ft-lp .ft-lp__hood:focus:not(:hover) { background-color: var(--ft-white); color: var(--ft-ink); }
+.ft-lp .ft-lp__tab.is-active:focus:not(:hover), .ft-lp .ft-lp__hood.is-active:focus:not(:hover) { background-color: var(--ft-blue); color: var(--ft-white); }
+.ft-lp .ft-lp__card-book:focus:not(:hover) { background-color: transparent; color: var(--ft-red); }
+.ft-lp .ft-lp__faq-q:focus:not(:hover) { background-color: transparent; color: var(--ft-heading); }
+/* Hover/focus never pick up the old gradient either. */
+.ft-lp .ft-lp__btn:is(:hover, :focus), .ft-lp .ft-lp__tab:is(:hover, :focus), .ft-lp .ft-lp__hood:is(:hover, :focus) { background-image: none; border-radius: 12px; }
+.ft-lp .ft-lp__card-book:is(:hover, :focus), .ft-lp .ft-lp__faq-q:is(:hover, :focus) { background-image: none; border-radius: 0; }

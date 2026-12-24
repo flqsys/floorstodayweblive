@@ -12,8 +12,8 @@ if (!defined('ABSPATH')) {
 $source = trim((string) ft_areas_setting('lead_source')) ?: 'Areas page estimate form';
 $source .= $city !== '' ? ' (' . $city . ')' : ' (Areas hub)';
 $atts = [
-    'title'       => $city !== '' ? 'Book Your Free ' . $city . ' Estimate' : 'Book a Free In-Home Estimate',
-    'subtitle'    => 'Lock in sale pricing today. No obligation.',
+    'title'       => ($form_title ?? '') !== '' ? $form_title : ($city !== '' ? 'Book Your Free ' . $city . ' Estimate' : 'Book a Free In-Home Estimate'),
+    'subtitle'    => ($form_subtitle ?? '') !== '' ? $form_subtitle : 'Lock in sale pricing today. No obligation.',
     'header'      => 'yes',
     'mobile'      => 'inline',
     'start_label' => 'Book Now',

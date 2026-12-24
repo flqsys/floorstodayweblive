@@ -31,7 +31,8 @@ add_action('init', function () {
         'capability_type'     => 'page',
         'map_meta_cap'        => true,
         'hierarchical'        => false,
-        'has_archive'         => 'areas',
+        // The Areas page (Pages) owns /areas/ while it is published there; otherwise the archive is the hub.
+        'has_archive'         => ft_areas_hub_page_owns_slug() ? false : 'areas',
         'rewrite'             => ['slug' => 'areas', 'with_front' => false],
         'supports'            => ['title', 'page-attributes', 'revisions'],
         'exclude_from_search' => false,
@@ -40,12 +41,14 @@ add_action('init', function () {
 
 /*
  * mu-plugins have no activation hook, so rewrite rules are refreshed once
- * whenever this version changes (first load after a deploy).
+ * whenever this version changes (first load after a deploy) or the Areas page
+ * starts or stops owning /areas/ (published, drafted, binned, slug changed).
  */
 add_action('init', function () {
-    if (get_option('ft_areas_rewrite_version') !== FT_AREAS_VERSION) {
+    $state = FT_AREAS_VERSION . (ft_areas_hub_page_owns_slug() ? ':page' : '');
+    if (get_option('ft_areas_rewrite_version') !== $state) {
         flush_rewrite_rules(false);
-        update_option('ft_areas_rewrite_version', FT_AREAS_VERSION, false);
+        update_option('ft_areas_rewrite_version', $state, false);
     }
 }, 99);
 

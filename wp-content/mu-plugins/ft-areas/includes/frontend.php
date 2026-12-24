@@ -8,8 +8,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/* The hub: the Areas page (Pages, "Areas hub" template) or, without it, the post type archive. */
 function ft_areas_is_hub() {
-    return is_post_type_archive(FT_AREAS_CPT);
+    return is_post_type_archive(FT_AREAS_CPT) || ft_areas_is_hub_page();
 }
 
 function ft_areas_is_city() {
@@ -103,6 +104,8 @@ function ft_areas_seo() {
             'image' => $photo ? (string) wp_get_attachment_image_url($photo, 'large') : '',
             'robots' => ft_areas_is_active($id) ? '' : 'noindex, follow',
         ];
+    } elseif (ft_areas_is_hub_page()) {
+        $seo = []; // a normal page: Rank Math uses the title and description saved in its box on the page
     } elseif (ft_areas_is_hub()) {
         $seo = [
             'title' => ft_areas_setting('hub_seo_title'),
@@ -277,7 +280,7 @@ function ft_areas_flooring_choices() {
 /**
  * The shared 3-step estimate form. $city is the city name ('' on the hub, where a community list is shown).
  */
-function ft_areas_render_estimate_form($city = '', $phone = '') {
+function ft_areas_render_estimate_form($city = '', $phone = '', $form_title = '', $form_subtitle = '') {
     $phone = $phone ?: ft_areas_setting('phone');
     $privacy = home_url('/privacy-policy/');
     $terms = home_url('/terms-of-use/');

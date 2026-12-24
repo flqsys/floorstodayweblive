@@ -72,6 +72,10 @@ function ft_areas_resolve_url($url) {
 }
 
 function ft_areas_hub_url() {
+    $page = function_exists('ft_areas_hub_page_id') ? ft_areas_hub_page_id() : 0;
+    if ($page) {
+        return get_permalink($page);
+    }
     return get_post_type_archive_link(FT_AREAS_CPT) ?: home_url('/areas/');
 }
 

@@ -134,6 +134,12 @@ function ft_areas_settings_page() {
     };
     // Keep values that no longer have a box on this page (saved as they are).
     $keep = ['coupon_headline', 'coupon_text', 'coupon_terms', 'lead_endpoint', 'newsletter_endpoint', 'coupon_source'];
+    // Once the Areas page exists, its text and SEO are edited on the page itself (Pages > Areas).
+    $hub_page = function_exists('ft_areas_hub_page_id') ? ft_areas_hub_page_id() : 0;
+    $hub_edit = $hub_page ? get_edit_post_link($hub_page, 'raw') : '';
+    if ($hub_page) {
+        $keep = array_merge($keep, ['hub_title', 'hub_intro', 'hub_cta', 'hub_bottom_heading', 'hub_seo_title', 'hub_meta']);
+    }
     ?>
     <div class="wrap ft-next-admin ftar-admin">
         <?php if (isset($_GET['settings-updated'])) : ?>
@@ -146,6 +152,7 @@ function ft_areas_settings_page() {
                 <p class="ft-next-muted">The /areas/ page, the communities we visit, and the postal code router used on every Areas page.</p>
                 <nav class="ft-next-quicknav" aria-label="Areas links">
                     <a href="<?php echo esc_url($hub); ?>" target="_blank" rel="noopener" style="background:#155f99;color:#fff;border-color:#155f99;">&#x1F441; View Areas page</a>
+                    <?php if ($hub_edit) : ?><a href="<?php echo esc_url($hub_edit); ?>">&#x270E; Edit Areas page</a><?php endif; ?>
                     <a href="<?php echo esc_url(admin_url('post-new.php?post_type=' . FT_AREAS_CPT)); ?>">+ Add a city page</a>
                     <a href="<?php echo esc_url(admin_url('edit.php?post_type=' . FT_AREAS_CPT)); ?>">All city pages</a>
                 </nav>
@@ -160,6 +167,12 @@ function ft_areas_settings_page() {
 
             <div class="ft-next-grid">
                 <div>
+                    <?php if ($hub_page) : ?>
+                        <?php $card_open('Areas page', '/areas/ is now a page under Pages. Every section of it is edited there.'); ?>
+                            <p style="margin-top:0">Headings, text, trust points, steps, buttons, the coupon section and the SEO title and description are all on the page edit screen.</p>
+                            <p><a class="button button-primary" href="<?php echo esc_url($hub_edit); ?>">Edit the Areas page</a> <a class="button" href="<?php echo esc_url($hub); ?>" target="_blank" rel="noopener">View it</a></p>
+                        <?php $card_close(); ?>
+                    <?php else : ?>
                     <?php $card_open('Areas page', 'Heading, text and buttons on /areas/.'); ?>
                         <div class="ft-next-field-stack">
                             <?php
@@ -170,6 +183,7 @@ function ft_areas_settings_page() {
                             ?>
                         </div>
                     <?php $card_close(); ?>
+                    <?php endif; ?>
 
                     <?php $card_open('Communities we visit', 'Each row is a card on /areas/ and its postal codes go into the router. Cities with their own page are added under Areas > Add a city page.'); ?>
                         <p class="description" style="margin-top:0">Postal codes: 2 characters for a whole area (L8), 3 characters (L8P) or a range (L8A-L8Z), comma-separated. Add a page address only if the city has a page somewhere else; otherwise the card books from /areas/.</p>
@@ -241,6 +255,7 @@ function ft_areas_settings_page() {
                 </div>
 
                 <aside class="ft-next-sidebar">
+                    <?php if (!$hub_page) : ?>
                     <?php $card_open('Areas SEO'); ?>
                         <div class="ft-next-field-stack">
                             <?php
@@ -249,6 +264,7 @@ function ft_areas_settings_page() {
                             ?>
                         </div>
                     <?php $card_close(); ?>
+                    <?php endif; ?>
 
                     <?php $card_open('Phone & leads'); ?>
                         <div class="ft-next-field-stack">
