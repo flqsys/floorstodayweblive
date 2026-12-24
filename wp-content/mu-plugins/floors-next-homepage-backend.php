@@ -3140,7 +3140,6 @@ function ft_next_homepage_render_admin() {
                                             <textarea name="hero_text" rows="4"><?php echo esc_textarea($settings['hero_text']); ?></textarea>
                                         </label>
                                         <?php ft_next_homepage_field($settings, 'hero_rating_score', 'Rating line, e.g. 4.9/5 (light hero) - leave empty to hide'); ?>
-                                        <?php ft_next_homepage_field($settings, 'hero_rating_text', 'Text after the rating'); ?>
                                         <?php ft_next_homepage_field($settings, 'hero_points', 'Check-mark lines (light hero) - one per line, leave empty to hide', 'textarea'); ?>
                                         <?php ft_next_homepage_field($settings, 'hero_value_props', 'Badges under the paragraph (Classic hero) - one per line, up to 4, leave empty to hide', 'textarea'); ?>
                                     </div>
@@ -3267,7 +3266,7 @@ function ft_next_homepage_render_admin() {
                                         <h4 style="margin-top:14px;">Buttons</h4>
                                         <?php ft_next_homepage_field($settings, 'mobile_hero_button', 'Button that opens the form'); ?>
                                         <?php ft_next_homepage_field($settings, 'mobile_hero_call_label', 'Word before the phone number on the call button (e.g. Call)'); ?>
-                                        <?php ft_next_homepage_field($settings, 'mobile_hero_trust', 'Trust line under the Call button'); ?>
+                                        <p class="description" style="margin:0;">The card under the Call button shows the same rating line as the desktop hero.</p>
                                         <?php ft_next_homepage_field($settings, 'mobile_hero_map_url', '"Check if we serve your area" link (leave empty to hide)'); ?>
                                         <h4 style="margin-top:14px;">Slide-up form</h4>
                                         <?php ft_next_homepage_field($settings, 'mobile_form_title', 'Form title'); ?>
@@ -3365,6 +3364,7 @@ function ft_next_homepage_render_admin() {
 
                     <?php ft_next_homepage_card_open('Comparison table', 'The "All-inclusive pricing" section comparing us with others.'); ?>
                         <?php ft_next_homepage_gradient_controls($settings, 'comparison'); ?>
+                        <p class="description" style="margin:-8px 0 16px;">This blue is also used by the deals card and the closing "Book your free estimate" section.</p>
                         <div class="ft-next-field-stack" style="margin-bottom:16px;">
                             <div class="ft-next-inline-grid ft-next-inline-grid--3" style="margin-bottom:0;">
                                 <label>
@@ -3653,7 +3653,7 @@ function ft_next_homepage_render_admin() {
                     <?php ft_next_homepage_card_close(); ?>
 
                     <?php ft_next_homepage_card_open('Bottom call-to-action & footer', 'The last call-to-action, newsletter, warranty popup and the footer.'); ?>
-                        <?php ft_next_homepage_gradient_controls($settings, 'cta'); ?>
+                        <p class="description" style="margin:0 0 16px;">Background: the same blue as the comparison section (change it there and this section and the deals card follow).</p>
                         <?php ft_next_homepage_gradient_controls($settings, 'footer'); ?>
                         <div class="ft-next-field-stack">
                             <div class="ft-next-inline-grid ft-next-inline-grid--2" style="margin-bottom:0;">
