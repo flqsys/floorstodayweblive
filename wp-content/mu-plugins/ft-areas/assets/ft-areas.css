@@ -443,3 +443,25 @@
 .ft-lp .ft-lp__btn:is(:hover, :focus), .ft-lp .ft-lp__tab:is(:hover, :focus) { background-image: none; border-radius: 12px; }
 .ft-lp .ft-lp__hood:is(:hover, :focus) { background-image: none; border-radius: 999px; }
 .ft-lp .ft-lp__card-book:is(:hover, :focus), .ft-lp .ft-lp__faq-q:is(:hover, :focus) { background-image: none; border-radius: 0; }
+
+/* ---------- FAQ: questions wrap so the list never runs off the screen ---------- */
+.ft-lp .ft-lp__faq-q, .ft-lp .ft-lp__card-book { white-space: normal; overflow-wrap: anywhere; }
+.ft-lp .ft-lp__card-book { max-width: 100%; text-align: left; }
+.ft-lp__faq-grid > * { min-width: 0; }
+@media (max-width: 1024px) {
+  .ft-lp__hero-grid, .ft-lp__cover-grid, .ft-lp__faq-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Coupon band: button text white ---------- */
+.ft-lp .ft-lp__news .ft-ncta-warranty-btn,
+.ft-lp .ft-lp__news .ft-ncta-warranty-btn:is(:hover, :focus),
+.ft-lp .ft-lp__news .ft-ncta-mopen-btn,
+.ft-lp .ft-lp__news .ft-ncta-mopen-btn:is(:hover, :focus),
+.ft-lp .ft-lp__news .ft-ncta-claim,
+.ft-lp .ft-lp__news .ft-ncta-claim:is(:hover, :focus) { color: #fff !important; }
+
+/* ---------- Phone: hero title on two lines (main text, then the place name) ---------- */
+@media (max-width: 640px) {
+  .ft-lp .ft-lp__hero h1.ft-lp__h1-fit { white-space: nowrap; text-wrap: nowrap; }
+  .ft-lp .ft-lp__hero h1.ft-lp__h1-fit .ft-lp__hl { display: block; }
+}

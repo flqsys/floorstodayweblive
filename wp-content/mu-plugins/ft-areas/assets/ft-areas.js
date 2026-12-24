@@ -284,6 +284,26 @@
     });
   });
 
+  /* ---------------- Phone hero title: two lines, shrink to fit ---------------- */
+
+  var h1 = root.querySelector('.ft-lp__hero h1');
+  if (h1 && h1.querySelector('.ft-lp__hl')) {
+    h1.classList.add('ft-lp__h1-fit');
+    var phone = window.matchMedia('(max-width: 640px)');
+    var fitH1 = function () {
+      h1.style.fontSize = '';
+      if (!phone.matches) return;
+      var size = parseFloat(window.getComputedStyle(h1).fontSize);
+      while (size > 20 && h1.scrollWidth > h1.clientWidth + 1) {
+        size -= 1;
+        h1.style.fontSize = size + 'px';
+      }
+    };
+    fitH1();
+    window.addEventListener('resize', fitH1);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitH1);
+  }
+
   /* ---------------- Phone action bar ---------------- */
 
   var bar = root.querySelector('[data-ft-mobile-bar]');
