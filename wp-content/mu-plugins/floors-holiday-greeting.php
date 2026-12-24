@@ -66,7 +66,7 @@ function ft_holiday_greeting_hero($variant = 'desktop') {
     }
     return '<div class="ft-hg ' . ($variant === 'mobile' ? 'ft-hg--mobile' : 'ft-hg--desktop') . '">' . ft_holiday_greeting_gift_svg()
         . '<p class="ft-hg__text"><strong class="ft-hg__title">Happy Holidays from everyone at Floors Today!</strong>'
-        . '<span class="ft-hg__sub">Wishing you a warm, joyful holiday season and a wonderful 2027.</span></p>' . ft_holiday_greeting_year() . '</div>';
+        . '<span class="ft-hg__sub">Wishing you a warm, joyful holiday season and a wonderful New Year.</span></p>' . ft_holiday_greeting_year() . '</div>';
 }
 
 /* Head part: styles, and a tiny script that marks the page as "in season" before the first paint, unless the season
