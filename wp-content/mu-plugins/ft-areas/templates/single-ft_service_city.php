@@ -88,10 +88,12 @@ while (have_posts()) :
             <?php endforeach; ?>
           </ul>
         <?php endif; ?>
-        <?php if ($prefixes) : ?>
-          <p class="ft-lp__codes-line">Postal codes starting with <?php echo esc_html(ft_areas_join_list($prefixes)); ?></p>
-        <?php endif; ?>
-        <p class="ft-lp__more"><a href="<?php echo esc_url(ft_areas_hub_url()); ?>">See all Ontario service areas</a></p>
+        <div class="ft-lp__cover-foot">
+          <?php if ($prefixes) : ?>
+            <p class="ft-lp__codes-line"><span class="ft-lp__codes-label">Postal codes starting with</span><?php foreach ($prefixes as $pc) : ?><span class="ft-lp__chip"><?php echo esc_html($pc); ?></span><?php endforeach; ?></p>
+          <?php endif; ?>
+          <a class="ft-lp__more" href="<?php echo esc_url(ft_areas_hub_url()); ?>">See all Ontario service areas <span class="ft-lp__arrow" aria-hidden="true"></span></a>
+        </div>
       </div>
       <?php
       $checker_title = 'Is your home in our ' . $city . ' area?';

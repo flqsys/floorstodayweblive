@@ -219,51 +219,94 @@ add_action('acf/include_fields', function () {
         'fields'   => [
             $tab('hero', '1. Top of page'),
             $note('hub_note_hero', 'The community cards, the region tabs, the postal code checker and the phone number come from <strong>Areas &gt; Postal Code Router &amp; Settings</strong> and the city pages. ' . $empty),
-            $text('hub_h1', 'Page heading (H1)', ['instructions' => 'By default the words after “in” show in the brand blue.']),
-            $text('hub_highlight', 'Words to show in blue (optional)', ['instructions' => 'Must be the last words of the heading. Leave empty to colour the words after “in”.']),
-            $area('hub_intro', 'Intro text'),
-            $text('hub_search_placeholder', 'Postal code box hint', ['wrapper' => ['width' => 60]]),
-            $text('hub_search_button', 'Postal code button', ['wrapper' => ['width' => 40]]),
-            [
-                'key' => $k('hub_trust'), 'name' => 'hub_trust', 'label' => 'Trust points (with ticks)', 'type' => 'repeater',
-                'layout' => 'table', 'button_label' => 'Add point', 'collapsed' => '',
-                'sub_fields' => [$text('text', 'Point', ['key' => $k('hub_trust_text'), 'parent_repeater' => $k('hub_trust')])],
-            ],
-            $switch('hub_show_stats', 'Numbers row', ['instructions' => 'Community and region counts are counted for you.', 'wrapper' => ['width' => 34]]),
-            $text('hub_stat_value', 'Third number', ['wrapper' => ['width' => 33]]),
-            $text('hub_stat_label', 'Third number label', ['wrapper' => ['width' => 33]]),
+            $text('hub_h1', 'Page heading (H1)', ['instructions' => 'By default the words after “in” show in the brand blue.', 'wrapper' => ['width' => 60]]),
+            $text('hub_highlight', 'Words in blue (optional)', ['instructions' => 'The last words of the heading. Empty = the words after “in”.', 'wrapper' => ['width' => 40]]),
+            $area('hub_intro', 'Intro text', ['rows' => 2]),
+            $text('hub_search_placeholder', 'Postal code box hint', ['wrapper' => ['width' => 50]]),
+            $text('hub_search_button', 'Postal code button', ['wrapper' => ['width' => 50]]),
             $text('hub_form_title', 'Form heading', ['wrapper' => ['width' => 50]]),
             $text('hub_form_subtitle', 'Form subheading', ['wrapper' => ['width' => 50]]),
+            [
+                'key' => $k('hub_trust'), 'name' => 'hub_trust', 'label' => 'Trust points (with ticks)', 'type' => 'repeater',
+                'layout' => 'table', 'button_label' => 'Add point', 'collapsed' => '', 'wrapper' => ['width' => 50],
+                'sub_fields' => [$text('text', 'Point', ['key' => $k('hub_trust_text'), 'parent_repeater' => $k('hub_trust')])],
+            ],
+            $switch('hub_show_stats', 'Numbers row', ['instructions' => 'Counts are added for you.', 'wrapper' => ['width' => 16]]),
+            $text('hub_stat_value', 'Third number', ['placeholder' => '$0', 'wrapper' => ['width' => 17]]),
+            $text('hub_stat_label', 'Third number label', ['placeholder' => 'In-home visit', 'wrapper' => ['width' => 17]]),
 
             $tab('dir', '2. Community cards'),
-            $text('hub_dir_heading', 'Section heading'),
-            $area('hub_dir_lead', 'Text under the heading'),
-            $text('hub_find_placeholder', 'Search box hint'),
-            $text('hub_dir_note', 'Note under the cards', ['instructions' => $phone_help]),
+            $text('hub_dir_heading', 'Section heading', ['wrapper' => ['width' => 50]]),
+            $area('hub_dir_lead', 'Text under the heading', ['rows' => 2, 'wrapper' => ['width' => 50]]),
+            $text('hub_find_placeholder', 'Search box hint', ['wrapper' => ['width' => 50]]),
+            $text('hub_dir_note', 'Note under the cards', ['instructions' => $phone_help, 'wrapper' => ['width' => 50]]),
             $note('hub_note_dir', 'To add, remove or change a community card, edit the city pages (Areas &gt; All Cities) or the “Communities we visit” table in Areas &gt; Postal Code Router &amp; Settings.'),
 
             $tab('steps', '3. How it works'),
-            $switch('hub_show_steps', 'Show this section'),
-            $text('hub_steps_heading', 'Section heading'),
+            $switch('hub_show_steps', 'Show this section', ['wrapper' => ['width' => 25]]),
+            $text('hub_steps_heading', 'Section heading', ['wrapper' => ['width' => 75]]),
             [
                 'key' => $k('hub_steps'), 'name' => 'hub_steps', 'label' => 'Steps', 'type' => 'repeater',
-                'layout' => 'block', 'button_label' => 'Add step', 'collapsed' => $k('hub_steps_title'),
+                'layout' => 'table', 'button_label' => 'Add step', 'collapsed' => '',
                 'sub_fields' => [
-                    $text('title', 'Step title', ['key' => $k('hub_steps_title'), 'parent_repeater' => $k('hub_steps')]),
-                    $area('text', 'Step text', ['key' => $k('hub_steps_text'), 'parent_repeater' => $k('hub_steps'), 'rows' => 2]),
+                    $text('title', 'Step title', ['key' => $k('hub_steps_title'), 'parent_repeater' => $k('hub_steps'), 'wrapper' => ['width' => 35]]),
+                    $area('text', 'Step text', ['key' => $k('hub_steps_text'), 'parent_repeater' => $k('hub_steps'), 'rows' => 2, 'wrapper' => ['width' => 65]]),
                 ],
             ],
 
             $tab('cta', '4. Blue call to action'),
-            $switch('hub_show_cta', 'Show this section'),
-            $text('hub_cta_heading', 'Heading'),
-            $area('hub_cta_text', 'Text', ['instructions' => $phone_help, 'rows' => 2]),
-            $text('hub_cta_button', 'Button text', ['instructions' => 'The button scrolls to the booking form.', 'wrapper' => ['width' => 60]]),
-            $switch('hub_show_call', 'Call button', ['wrapper' => ['width' => 40]]),
+            $switch('hub_show_cta', 'Show this section', ['wrapper' => ['width' => 25]]),
+            $text('hub_cta_heading', 'Heading', ['wrapper' => ['width' => 75]]),
+            $area('hub_cta_text', 'Text', ['instructions' => $phone_help, 'rows' => 2, 'wrapper' => ['width' => 50]]),
+            $text('hub_cta_button', 'Button text', ['instructions' => 'The button scrolls to the booking form.', 'wrapper' => ['width' => 25]]),
+            $switch('hub_show_call', 'Call button', ['wrapper' => ['width' => 25]]),
 
             $tab('more', '5. Coupon & extra content'),
             $switch('hub_show_newsletter', 'Coupon sign-up section', ['instructions' => 'The same sign-up as the rest of the site.']),
             $note('hub_note_more', 'Anything written in the page editor below shows as an extra section between the community cards and “How it works”. Leave it empty to show nothing. The SEO title and description are set in the Rank Math box.'),
         ],
     ]);
+});
+
+/* Edit screen look for the Areas Page and City Page boxes: tidy two-column rows, rounded inputs, brand blue. */
+add_action('admin_head', function () {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->base !== 'post' || !in_array($screen->post_type, ['page', FT_AREAS_CPT], true)) {
+        return;
+    }
+    $g = '#acf-group_ft_areas_hub, #acf-group_ft_areas_city';
+    $sel = function ($rule) use ($g) {
+        return implode(', ', array_map(function ($id) use ($rule) {
+            return trim($id) . ' ' . $rule;
+        }, explode(',', $g)));
+    };
+    $css = [
+        $sel('.inside') => 'padding:0!important;',
+        $sel('.acf-tab-wrap') => 'background:#f6f8fb;padding:14px 18px 0;border-bottom:1px solid #e3e8ef;',
+        $sel('.acf-tab-group') => 'border:0;padding:0;margin:0;',
+        $sel('.acf-tab-group li a') => 'border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:#4a5a6b;font-weight:600;padding:10px 16px;',
+        $sel('.acf-tab-group li a:hover') => 'background:#fff;color:#235bb8;',
+        $sel('.acf-tab-group li.active a') => 'background:#fff;color:#235bb8;border-color:#e3e8ef;box-shadow:inset 0 2px 0 #235bb8;',
+        $sel('.acf-fields > .acf-field') => 'padding:16px 20px;border-top-color:#eef1f5;',
+        $sel('.acf-fields > .acf-field[data-width] + .acf-field[data-width]') => 'border-left-color:#eef1f5;',
+        $sel('.acf-label label') => 'font-size:13px;font-weight:600;color:#1d2b3a;margin-bottom:2px;',
+        $sel('.acf-label .description') => 'font-size:12px;color:#6b7a8a;margin:2px 0 0;',
+        $sel('.acf-input input[type="text"], .acf-input input[type="url"], .acf-input textarea') => 'min-height:40px;padding:8px 12px;border:1px solid #d5dde6;border-radius:8px;box-shadow:none;font-size:14px;',
+        $sel('.acf-input textarea') => 'line-height:1.5;resize:vertical;',
+        $sel('.acf-input input[type="text"]:focus, .acf-input input[type="url"]:focus, .acf-input textarea:focus') => 'border-color:#235bb8;box-shadow:0 0 0 3px rgba(35,91,184,.15);outline:0;',
+        $sel('.acf-field-message .acf-input') => 'background:#eef4fd;border:1px solid #cfe0f7;border-radius:8px;padding:10px 14px;color:#1e3a5f;font-size:13px;',
+        $sel('.acf-field-message .acf-input p') => 'margin:0;',
+        $sel('.acf-table') => 'border:1px solid #dfe5ec;border-radius:8px;border-collapse:separate;overflow:hidden;',
+        $sel('.acf-table > thead > tr > th') => 'background:#f6f8fb;color:#4a5a6b;font-weight:600;font-size:12px;border-color:#e3e8ef;',
+        $sel('.acf-table > tbody > tr > td') => 'border-color:#eef1f5;',
+        $sel('.acf-row-handle') => 'background:#f9fafc;color:#8a97a5;',
+        $sel('.acf-repeater .acf-actions .acf-button') => 'border-radius:8px;',
+        $sel('.acf-switch.-on') => 'background:#235bb8;border-color:#235bb8;',
+        $sel('.acf-switch.-on .acf-switch-slider') => 'border-color:#235bb8;',
+    ];
+    echo "<style id=\"ft-areas-edit-boxes\">\n";
+    foreach ($css as $selector => $rules) {
+        echo $selector . '{' . $rules . "}\n";
+    }
+    echo "</style>\n";
 });
