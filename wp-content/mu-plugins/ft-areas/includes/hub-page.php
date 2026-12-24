@@ -222,6 +222,7 @@ add_action('acf/include_fields', function () {
             $text('hub_h1', 'Page heading (H1)', ['instructions' => 'By default the words after “in” show in the brand blue.', 'wrapper' => ['width' => 60]]),
             $text('hub_highlight', 'Words in blue (optional)', ['instructions' => 'The last words of the heading. Empty = the words after “in”.', 'wrapper' => ['width' => 40]]),
             $area('hub_intro', 'Intro text', ['rows' => 2]),
+            ['key' => $k('hub_hero_photo'), 'name' => 'hub_hero_photo', 'label' => 'Hero background photo', 'type' => 'image', 'return_format' => 'id', 'preview_size' => 'medium', 'library' => 'all', 'instructions' => 'Full-width photo behind the top of the page, under a soft light veil. Leave empty to use the homepage hero photo. Landscape, at least 1920px wide.'],
             $text('hub_search_placeholder', 'Postal code box hint', ['wrapper' => ['width' => 50]]),
             $text('hub_search_button', 'Postal code button', ['wrapper' => ['width' => 50]]),
             $text('hub_form_title', 'Form heading', ['wrapper' => ['width' => 50]]),

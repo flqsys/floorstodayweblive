@@ -402,10 +402,14 @@ add_action('wp_head', function () {
             margin-top: 0 !important;
         }
         @media (max-width: 640px) {
-            body:has(.ft-sh-header) {
+            /* "body.admin-bar" too: the html body.admin-bar rule above would otherwise win for
+               logged-in users and hide the top of every page under the fixed phone header. */
+            body:has(.ft-sh-header),
+            html body.admin-bar:has(.ft-sh-header) {
                 padding-top: 101px !important;
             }
-            body:has(.ft-homepage-shell > header) {
+            body:has(.ft-homepage-shell > header),
+            html body.admin-bar:has(.ft-homepage-shell > header) {
                 padding-top: 104px !important;
             }
         }

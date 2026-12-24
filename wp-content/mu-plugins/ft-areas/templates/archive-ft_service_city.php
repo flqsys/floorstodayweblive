@@ -62,7 +62,17 @@ if ($hl !== '' && $hl !== $title && str_ends_with($title, $hl)) {
 ?>
 <main id="content" class="ft-lp ft-lp--hub" data-ft-areas data-ft-city="">
 
-  <section class="ft-lp__hero" aria-labelledby="ft-hub-h1">
+  <?php
+  // Background photo: the Areas page photo, or the homepage hero photo.
+  $hero_photo_id = $pid ? (int) get_post_meta($pid, 'hub_hero_photo', true) : 0;
+  $hero_photo_url = $hero_photo_id ? (string) wp_get_attachment_image_url($hero_photo_id, 'full') : '';
+  if ($hero_photo_url === '') {
+      $hero_photo_url = ft_areas_home_hero_image();
+  }
+  ?>
+  <section class="ft-lp__hero ft-lp__hero--photo" aria-labelledby="ft-hub-h1">
+    <div class="ft-lp__hero-bg" aria-hidden="true"><img src="<?php echo esc_url($hero_photo_url); ?>" alt="" decoding="async" fetchpriority="high"></div>
+    <span class="ft-lp__hero-veil" aria-hidden="true"></span>
     <div class="ft-lp__wrap ft-lp__hero-grid">
       <div class="ft-lp__hero-copy">
         <h1 id="ft-hub-h1"><?php echo esc_html($title_main); ?><?php if ($title_hl !== '') : ?> <span class="ft-lp__hl"><?php echo esc_html($title_hl); ?></span><?php endif; ?></h1>

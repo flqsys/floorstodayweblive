@@ -322,3 +322,10 @@ function ft_areas_sample_photo($name) {
     }
     return $photos[$key($name)] ?? '';
 }
+
+/* The homepage hero photo (Homepage settings), used behind the /areas/ hero when the Areas page has none of its own. */
+function ft_areas_home_hero_image() {
+    $settings = function_exists('ft_next_homepage_settings') ? ft_next_homepage_settings() : [];
+    $base = (function_exists('ft_next_homepage_asset_url') ? ft_next_homepage_asset_url() : home_url('/public/')) . 'images/estimate-hero/';
+    return (string) ($settings['estimate_hero_image'] ?? '') ?: $base . 'hero-wood.webp';
+}

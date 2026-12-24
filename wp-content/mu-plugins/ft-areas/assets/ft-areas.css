@@ -376,7 +376,17 @@
   .ft-lp .ft-lp__search .ft-lp__btn { width: 100%; }
   .ft-lp__stats > div { flex: 1 1 0; min-width: 0; padding: 14px; }
   .ft-lp__stats dt { font-size: 24px; }
-  .ft-lp__cards, .ft-lp__steps, .ft-lp__examples { grid-template-columns: 1fr; }
+  .ft-lp__steps, .ft-lp__examples { grid-template-columns: 1fr; }
+  /* Community cards: 2 per row on phones, compact. */
+  .ft-lp__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ft-lp .ft-lp__cards .ft-lp__card { padding: 16px 14px; border-radius: 14px; }
+  .ft-lp__cards .ft-lp__card-region { font-size: 11px; margin-bottom: 6px; }
+  .ft-lp .ft-lp__cards .ft-lp__card-title { font-size: 18px; margin-bottom: 6px; }
+  .ft-lp__cards .ft-lp__card-text { font-size: 13px; line-height: 1.45; -webkit-line-clamp: 3; }
+  .ft-lp__cards .ft-lp__card-codes { gap: 4px; padding-top: 10px; }
+  .ft-lp__cards .ft-lp__card-codes span { padding: 2px 6px; font-size: 11px; }
+  .ft-lp__cards .ft-lp__card-foot { margin-top: 12px; padding-top: 10px; }
+  .ft-lp__cards .ft-lp__card-go, .ft-lp .ft-lp__cards .ft-lp__card-book { font-size: 13px; gap: 6px; }
   .ft-lp__find { flex: 1 1 100%; }
   .ft-lp__tabs { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .ft-lp .ft-lp__tab { flex: 0 0 auto; }

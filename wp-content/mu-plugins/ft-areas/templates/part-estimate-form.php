@@ -15,7 +15,9 @@ $atts = [
     'title'       => ($form_title ?? '') !== '' ? $form_title : ($city !== '' ? 'Book Your Free ' . $city . ' Estimate' : 'Book a Free In-Home Estimate'),
     'subtitle'    => ($form_subtitle ?? '') !== '' ? $form_subtitle : 'Lock in sale pricing today. No obligation.',
     'header'      => 'yes',
-    'mobile'      => 'inline',
+    // Phones: the homepage phone form slides up from a button, as on the homepage.
+    'mobile'      => 'sheet',
+    'source_mobile' => $source . ' - mobile',
     'start_label' => 'Book Now',
     'source'      => $source,
 ];
