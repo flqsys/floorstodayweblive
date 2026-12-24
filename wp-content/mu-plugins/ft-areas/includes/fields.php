@@ -82,7 +82,7 @@ add_action('acf/include_fields', function () {
             $area('hero_lead', 'Lead paragraph'),
             $text('hero_support', 'Supporting line', ['instructions' => 'One short line under the lead paragraph.']),
             $text('hero_cta', 'Primary button label', ['placeholder' => 'Book a Free In-Home Estimate', 'wrapper' => ['width' => 50]]),
-            $image('hero_photo', 'Hero photo', ['instructions' => 'Shown as a plain photo under the hero text (no text is placed on it). Landscape, at least 1200px wide.', 'wrapper' => ['width' => 50]]),
+            $image('hero_photo', 'Hero photo', ['instructions' => 'Used as the full-width background image behind the hero, under a soft light veil so the dark text stays easy to read (as on the homepage). Leave empty for the plain light background. Landscape, at least 1920px wide; keep the busy part of the photo on the right, behind the form.', 'wrapper' => ['width' => 50]]),
             [
                 'key' => $k('trust_points'), 'name' => 'trust_points', 'label' => 'Trust points', 'type' => 'repeater',
                 'instructions' => 'Short plain lines under the buttons.', 'layout' => 'table', 'button_label' => 'Add point', 'max' => 5,

@@ -49,7 +49,14 @@ while (have_posts()) :
     ?>
 <main id="content" class="ft-lp ft-lp--city" data-ft-areas data-ft-city="<?php echo esc_attr($city); ?>">
 
-  <section class="ft-lp__hero" aria-labelledby="ft-city-h1">
+  <section class="ft-lp__hero<?php echo $photo ? ' ft-lp__hero--photo' : ''; ?>" aria-labelledby="ft-city-h1">
+    <?php if ($photo) : ?>
+      <?php /* Full-width background photo under a soft light veil, as on the homepage hero. */ ?>
+      <div class="ft-lp__hero-bg" aria-hidden="true">
+        <?php echo ft_areas_img($photo, 'full', ['alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw']); ?>
+      </div>
+      <span class="ft-lp__hero-veil" aria-hidden="true"></span>
+    <?php endif; ?>
     <div class="ft-lp__wrap ft-lp__hero-grid">
       <div class="ft-lp__hero-copy">
         <h1 id="ft-city-h1"><?php echo str_replace(esc_html($city), '<span class="ft-lp__hl">' . esc_html($city) . '</span>', esc_html($h1)); ?></h1>
@@ -62,11 +69,6 @@ while (have_posts()) :
         <ul class="ft-lp__trust">
           <?php foreach ($trust as $t) : ?><li><span class="ft-lp__tick" aria-hidden="true"></span><?php echo esc_html($t); ?></li><?php endforeach; ?>
         </ul>
-        <?php if ($photo) : ?>
-          <figure class="ft-lp__hero-photo">
-            <?php echo ft_areas_img($photo, 'large', ['loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 1024px) 100vw, 640px']); ?>
-          </figure>
-        <?php endif; ?>
       </div>
       <div class="ft-lp__hero-form">
         <?php ft_areas_render_estimate_form($city, $phone); ?>

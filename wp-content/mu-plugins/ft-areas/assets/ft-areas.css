@@ -122,8 +122,21 @@
 .ft-lp__trust li { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--ft-ink); }
 .ft-lp__tick { position: relative; flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%; background: var(--ft-blue); }
 .ft-lp__tick::after { content: ""; position: absolute; left: 8px; top: 5px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.ft-lp__hero-photo { margin-top: 32px; }
-.ft-lp__hero-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--ft-r); box-shadow: var(--ft-shadow); }
+/* City hero with a photo: full-bleed background with the homepage hero's light veil (strong left, soft right). */
+.ft-lp__hero--photo { isolation: isolate; overflow: hidden; background: #f5f7fa; }
+.ft-lp__hero-bg { position: absolute; inset: 0; z-index: -2; }
+.ft-lp__hero-bg img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 45%; }
+.ft-lp__hero-veil {
+  position: absolute; inset: 0; z-index: -1; display: block;
+  background: linear-gradient(90deg, rgba(245, 247, 250, .9) 0%, rgba(245, 247, 250, .7) 50%, rgba(245, 247, 250, .2) 100%);
+  background: linear-gradient(90deg, oklch(.975 .006 250 / .9) 0%, oklch(.975 .006 250 / .7) 50%, oklch(.975 .006 250 / .2) 100%);
+}
+/* The small call note under the form sits on the busy side of the photo: give it a soft white backing. */
+.ft-lp__hero--photo .ft-lp__form-note { width: fit-content; max-width: 100%; margin-inline: auto; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .9); }
+@media (max-width: 1024px) {
+  /* Stacked layout: the text runs full width, so the veil stays strong across the whole photo. */
+  .ft-lp__hero-veil { background: linear-gradient(180deg, oklch(.975 .006 250 / .92) 0%, oklch(.975 .006 250 / .82) 100%); }
+}
 
 /* Hub hero postal search */
 .ft-lp__hero-search { margin-top: 30px; max-width: 620px; }

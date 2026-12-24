@@ -975,7 +975,9 @@ function ft_next_homepage_runtime_bridge($settings, $with_script = true) {
         . 'box-shadow:0 10px 24px rgba(0,0,0,.18)!important;letter-spacing:0!important;'
         . '}'
         . '.ft-homepage-shell main>section:first-child h1+p+div.grid span{font-size:17px!important;}'
-        . '@media(min-width:641px){body:not(.admin-bar):has(.ft-homepage-shell>header){margin-top:0!important;padding-top:0!important;}.ft-homepage-shell>header{top:0!important;margin-top:0!important;}.ft-homepage-shell main>section:first-child h1{font-size:' . esc_attr($hero_title_font_size) . '!important;}}'
+        . '@media(min-width:641px){body:not(.admin-bar):has(.ft-homepage-shell>header){margin-top:0!important;padding-top:0!important;}.ft-homepage-shell>header{top:0!important;margin-top:0!important;}.ft-homepage-shell #estimate-hero-heading{--ft-hero-title-size:' . esc_attr($hero_title_font_size) . ';font-size:min(' . esc_attr($hero_title_font_size) . ',5.5vw)!important;}}'
+        // Hero title sizes target the headings by id: the hero sections sit inside <div data-ft-hero-variant>
+        // with the phone hero first, so "main>section:first-child h1" no longer matched and the 48px default showed.
         . '.ft-homepage-shell .ft-runtime-mobile-menu{display:none;background:#fff;border-top:1px solid #e5e7eb;padding:8px 16px 16px;box-shadow:0 10px 20px rgba(0,0,0,.08);}'
         . '.ft-homepage-shell .ft-runtime-mobile-menu.is-open{display:block;}'
         . '.ft-homepage-shell .ft-runtime-mobile-menu a{display:block;padding:10px 0;color:var(--foreground);font-weight:600;text-decoration:none;}'
@@ -1008,7 +1010,9 @@ function ft_next_homepage_runtime_bridge($settings, $with_script = true) {
         // (the bridge script below used to shrink it 230 -> 210px after load).
         . '.ft-homepage-shell>header:has([aria-controls="ft-mobile-menu"]) nav img{width:210px!important;max-width:210px!important;max-height:60px!important;}'
         . '.ft-homepage-shell>header nav .min-h-16{min-height:66px!important;}'
-        . '.ft-homepage-shell main>section:first-child h1{font-size:' . esc_attr($hero_title_mobile_font_size) . '!important;line-height:1.08!important;}'
+        // Phone title: set through the variable the hero CSS reads, without !important, so #ft-hero-title-fit-js
+        // can still shrink the font inline when a long title would overflow its line.
+        . '.ft-homepage-shell #ft-mobile-hero-heading{--ft-hero-title-mobile-size:' . esc_attr($hero_title_mobile_font_size) . ';font-size:var(--ft-hero-title-mobile-size);line-height:1.08;}'
         . '.ft-homepage-shell main>section:first-child h1+p+div.grid span{font-size:15px!important;}'
         . '.ft-homepage-shell #estimate{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;justify-self:center!important;margin-inline:auto!important;position:relative!important;left:50%!important;transform:translateX(-50%)!important;}'
         . '.ft-homepage-shell .ft-hero-badge{display:flex!important;width:100%!important;max-width:100%!important;justify-content:flex-start;text-align:left;font-size:' . esc_attr($hero_badge_mobile_font_size) . '!important;}'
