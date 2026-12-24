@@ -1199,7 +1199,9 @@ add_filter('redirect_canonical', function ($redirect_url) {
 });
 
 add_action('template_redirect', function () {
-    if (!is_front_page() || is_admin() || wp_doing_ajax() || wp_is_json_request() || isset($_GET['elementor-preview']) || is_preview() || is_customize_preview()) {
+    // No Accept-header check here: bots that send "Accept: application/json" to the homepage were served the bare
+    // WordPress front page ("Archives"), and Cloudflare cached that copy for every visitor. REST calls use /wp-json/.
+    if (!is_front_page() || is_admin() || wp_doing_ajax() || isset($_GET['elementor-preview']) || is_preview() || is_customize_preview()) {
         return;
     }
 
