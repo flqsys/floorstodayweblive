@@ -54,18 +54,19 @@ function ft_holiday_greeting_gift_svg() {
         . '</svg>';
 }
 
+/* Animated "2027": the digits hop one after another with a gold shimmer, and small confetti bursts go off. */
+function ft_holiday_greeting_year() {
+    return '<span class="ft-hg__year" aria-hidden="true"><span class="ft-hg__d">2</span><span class="ft-hg__d">0</span><span class="ft-hg__d">2</span><span class="ft-hg__d">7</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+}
+
 /* The hero card. Called from the homepage hero template ('desktop' or 'mobile'). */
 function ft_holiday_greeting_hero($variant = 'desktop') {
     if (!ft_holiday_greeting_active()) {
         return '';
     }
-    if ($variant === 'mobile') {
-        return '<p class="ft-hg ft-hg--mobile">' . ft_holiday_greeting_gift_svg()
-            . '<span class="ft-hg__text"><strong>Happy Holidays</strong> from Floors Today!</span></p>';
-    }
-    return '<div class="ft-hg ft-hg--desktop">' . ft_holiday_greeting_gift_svg()
+    return '<div class="ft-hg ' . ($variant === 'mobile' ? 'ft-hg--mobile' : 'ft-hg--desktop') . '">' . ft_holiday_greeting_gift_svg()
         . '<p class="ft-hg__text"><strong class="ft-hg__title">Happy Holidays from everyone at Floors Today!</strong>'
-        . '<span class="ft-hg__sub">Wishing you a warm, joyful holiday season and a wonderful 2027.</span></p></div>';
+        . '<span class="ft-hg__sub">Wishing you a warm, joyful holiday season and a wonderful 2027.</span></p>' . ft_holiday_greeting_year() . '</div>';
 }
 
 /* Head part: styles, and a tiny script that marks the page as "in season" before the first paint, unless the season
@@ -74,7 +75,7 @@ function ft_holiday_greeting_head() {
     $until_ms = ft_holiday_greeting_until_ts() * 1000;
     $css = '.ft-hg{display:none}'
         . 'html.ft-hb-on .ft-hg{display:flex}'
-        . '.ft-hg{align-items:center;gap:12px;width:fit-content;max-width:100%;margin:0;box-sizing:border-box;text-shadow:none;'
+        . '.ft-hg{position:relative;overflow:hidden;align-items:center;gap:12px;width:100%;max-width:36rem;margin:0;box-sizing:border-box;text-shadow:none;'
         . 'background:rgba(255,255,255,.88);border:1px solid rgba(204,156,46,.5);border-radius:14px;'
         . 'box-shadow:0 8px 24px -12px rgba(11,58,130,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}'
         . '.ft-hg--desktop{padding:10px 18px 10px 12px}'
@@ -85,14 +86,27 @@ function ft_holiday_greeting_head() {
         . '.ft-hg__text{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}'
         . '.ft-hg__title{font-size:15px;font-weight:700;line-height:1.3;color:#1d56b3}'
         . '.ft-hg__sub{font-size:13.5px;line-height:1.35;color:#3d4757}'
-        . '.ft-hg--mobile{gap:8px;padding:6px 14px 6px 8px;margin:0 0 10px;font-size:14px;line-height:1.25;color:#1e1311}'
-        . '.ft-hg--mobile .ft-hg__gift{width:30px;height:30px}'
-        . '.ft-hg--mobile .ft-hg__text{display:block}'
-        . '.ft-hg--mobile strong{color:#1d56b3;font-weight:800}'
+        . '.ft-hg--mobile{gap:10px;padding:9px 10px 9px 10px;margin:0 0 10px}'
+        . '.ft-hg--mobile .ft-hg__gift{width:32px;height:32px}'
+        . '.ft-hg--mobile .ft-hg__title{font-size:13.5px;line-height:1.25}.ft-hg--mobile .ft-hg__sub{font-size:12.5px;line-height:1.3}'
+        . ''
+        . '.ft-hg__year{position:relative;flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;padding:0 4px;font-family:var(--font-serif,Georgia,serif);font-size:36px;font-weight:800;line-height:1;letter-spacing:.02em;filter:drop-shadow(0 1px 0 rgba(140,95,15,.35))}'
+        . '.ft-hg__d{display:inline-block;background:linear-gradient(110deg,#a8741a 0%,#d9a334 30%,#fff1bf 45%,#d9a334 60%,#a8741a 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;'
+        . 'animation:ft-hg-hop 3.6s ease-in-out infinite,ft-hg-shine 3s linear infinite}'
+        . '.ft-hg__d:nth-child(2){animation-delay:.12s,0s}.ft-hg__d:nth-child(3){animation-delay:.24s,0s}.ft-hg__d:nth-child(4){animation-delay:.36s,0s}'
+        . '@keyframes ft-hg-hop{0%,55%,100%{transform:translateY(0) scale(1)}8%{transform:translateY(-7px) scale(1.14)}16%{transform:translateY(1px) scale(.97)}22%{transform:translateY(0) scale(1)}}'
+        . '@keyframes ft-hg-shine{0%{background-position:100% 0}100%{background-position:-160% 0}}'
+        . '.ft-hg__year i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:1.5px;opacity:0;pointer-events:none;animation:ft-hg-pop 3.6s ease-out infinite .5s}'
+        . '.ft-hg__year i:nth-child(5){--x:-34px;--y:-20px;background:#e0453a}.ft-hg__year i:nth-child(6){--x:30px;--y:-22px;background:#1d56b3}'
+        . '.ft-hg__year i:nth-child(7){--x:40px;--y:6px;background:#e9b949;border-radius:50%}.ft-hg__year i:nth-child(8){--x:-42px;--y:8px;background:#2fa36b}'
+        . '.ft-hg__year i:nth-child(9){--x:-14px;--y:-26px;background:#e9b949}.ft-hg__year i:nth-child(10){--x:14px;--y:24px;background:#e0453a;border-radius:50%}'
+        . '.ft-hg__year i:nth-child(11){--x:-22px;--y:22px;background:#1d56b3;border-radius:50%}.ft-hg__year i:nth-child(12){--x:22px;--y:-8px;background:#2fa36b}'
+        . '@keyframes ft-hg-pop{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}6%{opacity:1}30%{opacity:1;transform:translate(var(--x),var(--y)) scale(1) rotate(160deg)}42%,100%{opacity:0;transform:translate(calc(var(--x)*1.15),calc(var(--y) + 10px)) scale(.6) rotate(240deg)}}'
+        . '.ft-hg--mobile .ft-hg__year{font-size:23px;padding:0}.ft-hg--mobile .ft-hg__year i{width:4px;height:4px;margin:-2px 0 0 -2px}'
         . '.ft-hb-snow{position:absolute;left:0;top:0;width:100%;max-width:100%;height:min(100vh,780px);pointer-events:none;z-index:45;opacity:0;transition:opacity 1.4s ease}'
         . '.ft-hb-snow.is-on{opacity:1}'
         . '@media (max-width:640px){.ft-hb-snow{height:min(100vh,620px)}}'
-        . '@media (prefers-reduced-motion:reduce){.ft-hg__gift,.ft-hg__spark{animation:none}.ft-hb-snow{display:none}}';
+        . '@media (prefers-reduced-motion:reduce){.ft-hg__gift,.ft-hg__spark,.ft-hg__d{animation:none}.ft-hg__year i{display:none}.ft-hb-snow{display:none}}';
 
     echo '<style id="ft-holiday-greeting-css">' . $css . '</style>'
         . '<script id="ft-holiday-greeting-head">(function(){try{if(window.self!==window.top)return;}catch(e){return;}'
