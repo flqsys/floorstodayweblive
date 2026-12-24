@@ -1428,6 +1428,9 @@ add_action('template_redirect', function () {
         $html = preg_replace('/<head(\s[^>]*)?>/i', '$0' . str_replace('$', '\\$', '<script id="ft-gate">' . ft_third_party_gate_js() . '</script>'), $html, 1);
     }
 
+    // Lets other site parts add to the finished homepage (for example the seasonal greeting bar).
+    $html = (string) apply_filters('ft_homepage_html', $html);
+
     status_header(200);
     nocache_headers();
     header('Content-Type: text/html; charset=' . get_bloginfo('charset'));
