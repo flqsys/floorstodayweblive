@@ -128,7 +128,7 @@ add_action('acf/include_fields', function () {
                     $text('name', 'Sample name', ['key' => $k('samples_name'), 'parent_repeater' => $k('samples'), 'wrapper' => ['width' => 50]]),
                     $text('link', 'Link (optional)', ['key' => $k('samples_link'), 'parent_repeater' => $k('samples'), 'placeholder' => '/categories/solid-hardwood/', 'wrapper' => ['width' => 50]]),
                     $area('text', 'Short description', ['key' => $k('samples_text'), 'parent_repeater' => $k('samples'), 'rows' => 2]),
-                    $image('image', 'Image', ['key' => $k('samples_image'), 'parent_repeater' => $k('samples')]),
+                    $image('image', 'Image', ['key' => $k('samples_image'), 'parent_repeater' => $k('samples'), 'instructions' => 'Only used when the sample name does not match a homepage flooring card. Solid Hardwood, Engineered Hardwood, Laminate, Vinyl and Carpet always use the homepage photo (Homepage settings), so every page shows the right one.']),
                 ],
             ],
 

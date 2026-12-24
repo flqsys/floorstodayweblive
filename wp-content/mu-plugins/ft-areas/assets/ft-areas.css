@@ -113,7 +113,7 @@
     linear-gradient(180deg, #f3f7fd 0%, var(--ft-bg) 100%);
   border-bottom: 1px solid var(--ft-border);
 }
-.ft-lp__hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr); gap: 64px; align-items: start; }
+.ft-lp__hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr); gap: 64px; align-items: center; } /* hero text centred top-to-bottom against the form */
 .ft-lp .ft-lp__hero h1 { font-size: clamp(36px, 4.4vw, 58px); line-height: 1.06; margin-bottom: 20px; text-wrap: balance; }
 .ft-lp__hero-lead { font-size: 18px; font-weight: 500; color: var(--ft-ink); max-width: 600px; }
 .ft-lp__hero-support { font-size: 15.5px; color: var(--ft-muted); max-width: 600px; }
@@ -259,14 +259,33 @@
 .ft-lp__step-body p { font-size: 15px; color: var(--ft-muted); }
 
 /* ---------- Samples ---------- */
-.ft-lp__samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ft-gap); }
-.ft-lp .ft-lp__sample { display: block; background: var(--ft-white); border: 1px solid var(--ft-border); border-radius: var(--ft-r); overflow: hidden; color: var(--ft-ink); text-decoration: none; box-shadow: var(--ft-shadow); transition: transform .2s ease, box-shadow .2s ease; }
-.ft-lp a.ft-lp__sample:hover { transform: translateY(-3px); box-shadow: var(--ft-shadow-lg); color: var(--ft-ink); }
-.ft-lp__sample-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.ft-lp__sample-body { padding: 24px; }
-.ft-lp .ft-lp__sample-body h3 { font-size: 21px; margin-bottom: 8px; }
-.ft-lp__sample-body p { font-size: 14.5px; color: var(--ft-muted); }
-.ft-lp__sample-more { display: inline-block; margin-top: 12px; font-size: 14.5px; font-weight: 700; color: var(--ft-blue); }
+/* Flooring samples: the homepage flooring cards (tall photo, white text on a dark fade at the bottom).
+   Desktop: every card in one row, however many there are; tablet 3 per row; phone 2 per row. */
+.ft-lp__samples { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+.ft-lp .ft-lp__sample {
+  position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate;
+  border-radius: 12px; background: #2a211d; color: #fff; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+.ft-lp .ft-lp__sample::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(0, 0, 0, .8) 0%, rgba(0, 0, 0, .2) 50%, transparent 100%); pointer-events: none; }
+.ft-lp__sample-media, .ft-lp__sample-media img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ft-lp__sample-media img { max-width: none; object-fit: cover; object-position: center; transition: transform .3s ease; }
+.ft-lp a.ft-lp__sample:hover { color: #fff; }
+.ft-lp a.ft-lp__sample:hover .ft-lp__sample-media img { transform: scale(1.05); }
+.ft-lp__sample-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 16px; }
+.ft-lp .ft-lp__sample-body h3 { margin: 0; font-family: var(--ft-sans); font-size: 18px; font-weight: 600; line-height: 1.25; color: #fff; }
+.ft-lp .ft-lp__sample-body p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .8); }
+@media (max-width: 1024px) {
+  .ft-lp .ft-lp__samples { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .ft-lp .ft-lp__samples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ft-lp__sample-body { padding: 12px; }
+  .ft-lp .ft-lp__sample-body h3 { font-size: 14px; }
+}
+@media (max-width: 639px) {
+  .ft-lp .ft-lp__sample-body p { display: none; } /* as on the homepage: phone cards show the name only */
+}
 
 /* ---------- Costs & examples ---------- */
 .ft-lp__cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--ft-gap); }
@@ -335,7 +354,7 @@
 }
 @media (max-width: 1024px) {
   .ft-lp__hero-grid, .ft-lp__cover-grid, .ft-lp__faq-grid { grid-template-columns: 1fr; gap: 40px; }
-  .ft-lp__cards, .ft-lp__steps, .ft-lp__samples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-lp__cards, .ft-lp__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ft-lp__section { padding: 72px 0; }
   .ft-lp__cta-inner { padding: 40px 36px; }
 }
@@ -347,7 +366,7 @@
   .ft-lp .ft-lp__search .ft-lp__btn { width: 100%; }
   .ft-lp__stats > div { flex: 1 1 0; min-width: 0; padding: 14px; }
   .ft-lp__stats dt { font-size: 24px; }
-  .ft-lp__cards, .ft-lp__steps, .ft-lp__samples, .ft-lp__examples { grid-template-columns: 1fr; }
+  .ft-lp__cards, .ft-lp__steps, .ft-lp__examples { grid-template-columns: 1fr; }
   .ft-lp__find { flex: 1 1 100%; }
   .ft-lp__tabs { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .ft-lp .ft-lp__tab { flex: 0 0 auto; }

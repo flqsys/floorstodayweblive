@@ -297,3 +297,28 @@ function ft_areas_render_coupon() {
     }
     echo '<section class="ft-lp__news"><div class="ft-lp__news-inner">' . $html . '</div></section>'; // the shortcode escapes its own output
 }
+
+/*
+ * The photo for a flooring sample card: the homepage flooring card with the same type
+ * ("Vinyl Plank" = "Vinyl Plank Flooring" = "Vinyl"), so every page shows the same, correct photo
+ * for each floor. '' when no homepage card matches (the sample's own image is used then).
+ */
+function ft_areas_sample_photo($name) {
+    static $photos = null;
+    $key = function ($text) {
+        $text = strtolower(wp_strip_all_tags((string) $text));
+        $text = preg_replace('/\b(flooring|floors?|plank|planks)\b/', ' ', $text);
+        return trim(preg_replace('/\s+/', ' ', $text));
+    };
+    if ($photos === null) {
+        $photos = [];
+        $settings = function_exists('ft_next_homepage_settings') ? ft_next_homepage_settings() : [];
+        foreach ((array) ($settings['categories'] ?? []) as $c) {
+            $k = $key($c['name'] ?? '');
+            if ($k !== '' && !empty($c['image']) && !isset($photos[$k])) {
+                $photos[$k] = (string) $c['image'];
+            }
+        }
+    }
+    return $photos[$key($name)] ?? '';
+}

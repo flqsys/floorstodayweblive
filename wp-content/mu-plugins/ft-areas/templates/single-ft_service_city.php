@@ -132,11 +132,12 @@ while (have_posts()) :
             $tag = $link !== '' ? 'a' : 'div';
             ?>
           <<?php echo $tag; ?> class="ft-lp__sample"<?php echo $link !== '' ? ' href="' . esc_url(ft_areas_resolve_url($link)) . '"' : ''; ?>>
-            <?php if (!empty($s['image'])) : ?><div class="ft-lp__sample-media"><?php echo ft_areas_img($s['image'], 'medium_large', ['sizes' => '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px']); ?></div><?php endif; ?>
+            <?php $photo_url = ft_areas_sample_photo($s['name']); // the homepage photo for this floor type ?>
+            <?php if ($photo_url !== '') : ?><div class="ft-lp__sample-media"><img src="<?php echo esc_url($photo_url); ?>" alt="<?php echo esc_attr($s['name']); ?>" width="400" height="500" loading="lazy" decoding="async"></div>
+            <?php elseif (!empty($s['image'])) : ?><div class="ft-lp__sample-media"><?php echo ft_areas_img($s['image'], 'medium_large', ['alt' => $s['name'], 'sizes' => '(max-width: 767px) 50vw, (max-width: 1024px) 33vw, 300px']); ?></div><?php endif; ?>
             <div class="ft-lp__sample-body">
               <h3><?php echo esc_html($s['name']); ?></h3>
               <?php if (trim((string) $s['text']) !== '') : ?><p><?php echo esc_html($s['text']); ?></p><?php endif; ?>
-              <?php if ($link !== '') : ?><span class="ft-lp__sample-more">Explore <?php echo esc_html($s['name']); ?></span><?php endif; ?>
             </div>
           </<?php echo $tag; ?>>
         <?php endforeach; ?>
