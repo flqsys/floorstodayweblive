@@ -60,202 +60,37 @@
     return fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); });
   }
 
-  /* ---------------- Estimate form ---------------- */
+  /* ---------------- Estimate form (the site's booking form, [floors_booking_form_light]) ---------------- */
 
   var card = root.querySelector('[data-ft-estimate]');
-  var form = card ? card.querySelector('[data-ft-estimate-form]') : null;
+  var form = card ? card.querySelector('form') : null;
 
-  function formField(name) { return form ? form.elements[name] : null; }
+  function formField(name) { return form && form.elements ? form.elements[name] : null; }
+
+  function visible(el) { return !!(el && el.offsetParent !== null); }
 
   function goToForm(focusPostal) {
     if (!card) return;
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (focusPostal) {
       var f = formField('postalCode');
-      if (f && !f.closest('[hidden]')) setTimeout(function () { f.focus({ preventScroll: true }); }, 450);
+      if (visible(f)) setTimeout(function () { f.focus({ preventScroll: true }); }, 450);
     }
   }
 
-  /* Fill the form from a checker result: postal code, and on the hub the community. */
+  /* Fill the booking form from a checker result: postal code and city. */
+  function setValue(el, value) {
+    if (!el || !value) return;
+    el.value = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   function prefill(postal, cityName) {
     if (!form) return;
-    if (postal && formField('postalCode')) formField('postalCode').value = postal;
-    var community = form.querySelector('[data-ft-community]');
-    if (community && cityName) {
-      var found = false;
-      Array.prototype.forEach.call(community.options, function (o) {
-        if (!found && o.value.toLowerCase() === cityName.toLowerCase()) { community.value = o.value; found = true; }
-      });
-    }
+    if (postal) setValue(formField('postalCode'), postal);
+    if (cityName) setValue(formField('city'), cityName);
   }
 
-  if (form) {
-    var stepLabel = card.querySelector('[data-ft-step-label]');
-    var steps = card.querySelectorAll('[data-ft-step]');
-    var step1Err = card.querySelector('[data-ft-step1-error]');
-    var formErr = card.querySelector('[data-ft-form-error]');
-    var submitBtn = card.querySelector('[data-ft-submit]');
-    var pending = false;
-
-    var showStep = function (n) {
-      Array.prototype.forEach.call(steps, function (s) {
-        var on = s.getAttribute('data-ft-step') === String(n);
-        s.hidden = !on;
-        s.classList.toggle('is-active', on);
-      });
-      if (stepLabel) stepLabel.textContent = n === 3 ? 'Request sent' : 'Step ' + n + ' of 3';
-      var first = card.querySelector('[data-ft-step="' + n + '"] input:not([type=hidden]), [data-ft-step="' + n + '"]');
-      if (n === 3) {
-        form.hidden = true;
-        var done = card.querySelector('[data-ft-step="3"]');
-        if (done) done.focus({ preventScroll: true });
-      } else if (n === 2 && first && first.focus) {
-        first.focus({ preventScroll: true });
-      }
-    };
-
-    var showError = function (el, msg) {
-      if (!el) return;
-      el.innerHTML = msg;
-      el.hidden = !msg;
-    };
-
-    card.querySelectorAll('[data-ft-choice]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        card.querySelectorAll('[data-ft-choice]').forEach(function (b) {
-          b.classList.toggle('is-active', b === btn);
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-        });
-        formField('flooringType').value = btn.getAttribute('data-ft-choice');
-      });
-    });
-
-    card.querySelector('[data-ft-next]').addEventListener('click', function () {
-      var postal = formField('postalCode');
-      var p = parsePostal(postal.value);
-      postal.classList.toggle('is-invalid', p.status !== 'valid');
-      if (p.status !== 'valid') {
-        showError(step1Err, p.status === 'empty' ? 'Please enter the postal code of the home.' : 'Please check the postal code. Use the format A1A 1A1.');
-        postal.focus();
-        return;
-      }
-      postal.value = p.display;
-      showError(step1Err, '');
-      // On the hub, fill the community from the postal code when it was left empty.
-      var community = form.querySelector('[data-ft-community]');
-      if (community && !community.value && ROUTER) {
-        var r = lookupLocal(p.display);
-        if (r.match) prefill('', r.match.city);
-      }
-      showStep(2);
-    });
-
-    card.querySelector('[data-ft-back]').addEventListener('click', function () { showStep(1); });
-
-    var validate = function () {
-      var name = formField('fullName').value.trim();
-      var phone = formField('phone').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
-      var email = formField('email').value.trim();
-      var bad = [];
-      formField('fullName').classList.toggle('is-invalid', name.split(/\s+/).filter(Boolean).length < 2);
-      if (name.split(/\s+/).filter(Boolean).length < 2) bad.push('your first and last name');
-      formField('phone').classList.toggle('is-invalid', phone.length !== 10);
-      if (phone.length !== 10) bad.push('a 10-digit phone number');
-      var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-      formField('email').classList.toggle('is-invalid', !emailOk);
-      if (!emailOk) bad.push('a valid email');
-      var msgs = [];
-      if (bad.length) msgs.push('Please enter ' + bad.join(', ') + '.');
-      var consentsOk = ['privacyConsent', 'smsConsent', 'emailConsent'].every(function (k) { return formField(k).checked; });
-      if (!consentsOk) msgs.push('Please check all three boxes to continue.');
-      return { ok: !msgs.length, msg: msgs.join(' '), phone: phone };
-    };
-
-    var attribution = function () {
-      var url = new URL(window.location.href);
-      var a = window.ftGetAttribution ? window.ftGetAttribution() : {};
-      var refHost = a.referrerHost || '';
-      if (!refHost && document.referrer) { try { refHost = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (x) {} }
-      var utmSource = a.utmSource || url.searchParams.get('hello_social') || url.searchParams.get('utm_source') || '';
-      return {
-        trafficSource: a.trafficSource || utmSource || refHost || 'Direct',
-        referrerUrl: a.referrerUrl || document.referrer || '',
-        utmSource: utmSource,
-        utmMedium: a.utmMedium || url.searchParams.get('utm_medium') || '',
-        utmCampaign: a.utmCampaign || url.searchParams.get('utm_campaign') || '',
-        utmContent: a.utmContent || url.searchParams.get('utm_content') || '',
-        utmTerm: a.utmTerm || url.searchParams.get('utm_term') || ''
-      };
-    };
-
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      if (pending) return;
-      var v = validate();
-      if (!v.ok) { showError(formErr, esc(v.msg)); return; }
-      showError(formErr, '');
-
-      var fixedCity = formField('city').value;
-      var community = form.querySelector('[data-ft-community]');
-      var cityName = fixedCity || (community ? community.value : '');
-      var postal = formField('postalCode').value;
-      if (!cityName && ROUTER) {
-        var r = lookupLocal(postal);
-        if (r.match) cityName = r.match.city;
-      }
-
-      var payload = {
-        fullName: formField('fullName').value.trim(),
-        email: formField('email').value.trim(),
-        phone: '+1 ' + v.phone,
-        city: cityName === 'Other Ontario' ? '' : cityName,
-        province: 'ON',
-        postalCode: postal,
-        address: [cityName === 'Other Ontario' ? '' : cityName, 'ON', postal, 'Canada'].filter(Boolean).join(', '),
-        flooringType: formField('flooringType').value,
-        propertyType: formField('propertyType').value,
-        startTime: formField('startTime').value,
-        message: formField('message').value.trim(),
-        source: (CFG.leadSource || 'Areas page estimate form') + (CFG.cityName ? ' (' + CFG.cityName + ')' : ' (Areas hub)'),
-        pageUrl: window.location.href,
-        devicePlatform: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile / Tablet' : 'Desktop',
-        privacyConsent: formField('privacyConsent').checked,
-        smsConsent: formField('smsConsent').checked,
-        emailConsent: formField('emailConsent').checked,
-        ftInboxTrap: formField('ftInboxTrap').value
-      };
-      var attr = attribution();
-      Object.keys(attr).forEach(function (k) { payload[k] = attr[k]; });
-
-      pending = true;
-      submitBtn.disabled = true;
-      var label = submitBtn.textContent;
-      submitBtn.textContent = 'Sending…';
-
-      fetch(CFG.leadUrl, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (res) {
-        return res.json().catch(function () { return null; }).then(function (data) {
-          if (!res.ok) throw new Error(data && data.message ? data.message : 'We could not send your request.');
-          return data;
-        });
-      }).then(function () {
-        var title = card.querySelector('[data-ft-done-title]');
-        if (title) title.textContent = 'Thank you, ' + payload.fullName.split(/\s+/)[0] + '. Your request is in.';
-        showStep(3);
-        if (window.XDTrack && window.XDTrack.lead) {
-          window.XDTrack.lead({ formId: 'areas_estimate_form', formName: 'Areas Estimate Form', flooringType: payload.flooringType, leadSource: attr.trafficSource, utmSource: attr.utmSource });
-        }
-      }).catch(function (err) {
-        showError(formErr, esc((err && err.message) || 'We could not send your request.') + ' Please try again, or call <a href="' + esc(tel(PHONE)) + '">' + esc(PHONE) + '</a>.');
-        submitBtn.disabled = false;
-        submitBtn.textContent = label;
-      }).then(function () { pending = false; });
-    });
-  }
 
   root.querySelectorAll('[data-ft-to-form]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); goToForm(true); });
@@ -265,6 +100,43 @@
   root.querySelectorAll('[data-ft-book-city]').forEach(function (b) {
     b.addEventListener('click', function () { prefill('', b.getAttribute('data-ft-book-city')); goToForm(true); });
   });
+
+  /* ---------------- Hub: region tabs and city search ---------------- */
+
+  var cardList = root.querySelector('[data-ft-cards]');
+  if (cardList) {
+    var cards = cardList.querySelectorAll('[data-ft-card]');
+    var findInput = root.querySelector('[data-ft-find]');
+    var emptyMsg = root.querySelector('[data-ft-cards-empty]');
+    var region = 'all';
+    var applyFilter = function () {
+      var q = findInput ? findInput.value.trim().toLowerCase() : '';
+      // A postal code (K1P, K1P 5G4) matches the card whose codes cover it; anything else matches the city name.
+      var compact = q.replace(/\s+/g, '').toUpperCase();
+      var fsa = /^[A-Z]\d[A-Z]/.test(compact) ? compact.slice(0, 3) : '';
+      var shown = 0;
+      Array.prototype.forEach.call(cards, function (c) {
+        var codes = ' ' + (c.getAttribute('data-codes') || '') + ' ';
+        var hit = !q || c.getAttribute('data-name').indexOf(q) !== -1 ||
+          (fsa ? (codes.indexOf(' ' + fsa + ' ') !== -1 || codes.indexOf(' ' + fsa.slice(0, 2) + ' ') !== -1) : false);
+        var ok = (region === 'all' || c.getAttribute('data-region') === region) && hit;
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (emptyMsg) emptyMsg.hidden = shown > 0;
+    };
+    root.querySelectorAll('[data-ft-tab]').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        region = tab.getAttribute('data-ft-tab');
+        root.querySelectorAll('[data-ft-tab]').forEach(function (t) {
+          t.classList.toggle('is-active', t === tab);
+          t.setAttribute('aria-pressed', t === tab ? 'true' : 'false');
+        });
+        applyFilter();
+      });
+    });
+    if (findInput) findInput.addEventListener('input', applyFilter);
+  }
 
   /* ---------------- Postal code checker ---------------- */
 

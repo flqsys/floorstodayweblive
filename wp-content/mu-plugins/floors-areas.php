@@ -13,12 +13,13 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('FT_AREAS_VERSION', '1.0.0');
+define('FT_AREAS_VERSION', '1.1.0');
 define('FT_AREAS_DIR', __DIR__ . '/ft-areas');
 define('FT_AREAS_URL', content_url('mu-plugins/ft-areas'));
 define('FT_AREAS_CPT', 'ft_service_city');
 define('FT_AREAS_OPTION', 'ft_areas_settings');
 
+require_once FT_AREAS_DIR . '/includes/default-areas.php';
 require_once FT_AREAS_DIR . '/includes/helpers.php';
 require_once FT_AREAS_DIR . '/includes/cpt.php';
 require_once FT_AREAS_DIR . '/includes/fields.php';

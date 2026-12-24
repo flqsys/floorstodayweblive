@@ -52,7 +52,7 @@ while (have_posts()) :
   <section class="ft-lp__hero" aria-labelledby="ft-city-h1">
     <div class="ft-lp__wrap ft-lp__hero-grid">
       <div class="ft-lp__hero-copy">
-        <h1 id="ft-city-h1"><?php echo esc_html($h1); ?></h1>
+        <h1 id="ft-city-h1"><?php echo str_replace(esc_html($city), '<span class="ft-lp__hl">' . esc_html($city) . '</span>', esc_html($h1)); ?></h1>
         <?php if ($lead !== '') : ?><p class="ft-lp__hero-lead"><?php echo esc_html($lead); ?></p><?php endif; ?>
         <?php if ($support !== '') : ?><p class="ft-lp__hero-support"><?php echo esc_html($support); ?></p><?php endif; ?>
         <div class="ft-lp__hero-actions">
@@ -60,7 +60,7 @@ while (have_posts()) :
           <a class="ft-lp__btn ft-lp__btn--ghost" href="<?php echo esc_attr($tel); ?>">Call <?php echo esc_html($phone); ?></a>
         </div>
         <ul class="ft-lp__trust">
-          <?php foreach ($trust as $t) : ?><li><?php echo esc_html($t); ?></li><?php endforeach; ?>
+          <?php foreach ($trust as $t) : ?><li><span class="ft-lp__tick" aria-hidden="true"></span><?php echo esc_html($t); ?></li><?php endforeach; ?>
         </ul>
         <?php if ($photo) : ?>
           <figure class="ft-lp__hero-photo">
@@ -219,7 +219,7 @@ while (have_posts()) :
     </div>
   </section>
 
-  <?php ft_areas_render_coupon(trim((string) ft_areas_field('coupon_headline', $id)), trim((string) ft_areas_field('coupon_terms', $id)), $city); ?>
+  <?php ft_areas_render_coupon(); ?>
 
   <div class="ft-lp__mobile-bar" data-ft-mobile-bar aria-hidden="true">
     <a class="ft-lp__btn ft-lp__btn--red" href="#ft-estimate" data-ft-to-form tabindex="-1">Free estimate</a>

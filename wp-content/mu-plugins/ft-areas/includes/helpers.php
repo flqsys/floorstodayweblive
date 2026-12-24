@@ -38,7 +38,7 @@ function ft_areas_default_settings() {
         'newsletter_endpoint' => '',
         'lead_source'         => 'Areas page estimate form',
         'coupon_source'       => 'Areas page coupon form',
-        'extra_cities'        => [],
+        'extra_cities'        => ft_areas_builtin_cities(),
     ];
 }
 
@@ -206,4 +206,37 @@ function ft_areas_join_list(array $items) {
     }
     $last = array_pop($items);
     return implode(', ', $items) . ' & ' . $last;
+}
+
+/**
+ * Short description for a city card on the hub: the city page's meta description (or hero lead),
+ * else the built-in text for that community, else a general line.
+ */
+function ft_areas_card_text(array $city) {
+    if (!empty($city['id'])) {
+        $text = trim((string) ft_areas_field('meta_description', $city['id'])) ?: trim((string) ft_areas_field('hero_lead', $city['id']));
+        if ($text !== '') {
+            return $text;
+        }
+    }
+    $builtin = function_exists('ft_areas_builtin_descriptions') ? ft_areas_builtin_descriptions() : [];
+    $key = strtolower((string) ($city['name'] ?? ''));
+    if (!empty($builtin[$key])) {
+        return $builtin[$key];
+    }
+    return 'Free in-home flooring estimates in ' . ($city['name'] ?? 'your area') . ' — we bring hardwood, vinyl plank, laminate and carpet samples to your door.';
+}
+
+/* 2-character postal prefixes each city covers, from the router map: [city index => ['K1', 'K2']]. */
+function ft_areas_city_prefixes(array $map) {
+    $out = [];
+    foreach ($map['rows'] as $row) {
+        $out[$row['city']][substr($row['code'], 0, 2)] = true;
+    }
+    foreach ($out as $i => $set) {
+        $list = array_keys($set);
+        sort($list);
+        $out[$i] = $list;
+    }
+    return $out;
 }

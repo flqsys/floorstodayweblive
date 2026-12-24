@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const FT_AREAS_ROUTER_CACHE = 'ft_areas_router_v1';
+const FT_AREAS_ROUTER_CACHE = 'ft_areas_router_' . FT_AREAS_VERSION;
 
 function ft_areas_router_flush() {
     delete_transient(FT_AREAS_ROUTER_CACHE);
@@ -112,9 +112,11 @@ function ft_areas_router_map($fresh = false) {
         }
     }
 
+    // A community that already has its own published page is not listed twice.
+    $page_names = array_map('strtolower', array_column($map['cities'], 'name'));
     foreach ((array) ft_areas_setting('extra_cities') as $extra) {
         $name = trim((string) ($extra['name'] ?? ''));
-        if ($name === '') {
+        if ($name === '' || in_array(strtolower($name), $page_names, true)) {
             continue;
         }
         $url = trim((string) ($extra['url'] ?? ''));
@@ -239,8 +241,9 @@ add_action('rest_api_init', function () {
         'methods'             => 'GET',
         'permission_callback' => '__return_true',
         'args'                => [
-            'postal' => ['type' => 'string', 'required' => true, 'sanitize_callback' => 'sanitize_text_field'],
-            'city'   => ['type' => 'string', 'required' => false, 'sanitize_callback' => 'sanitize_title'],
+            // Wrapped so only the value is passed (REST also passes the request, which sanitize_title() would treat as text).
+            'postal' => ['type' => 'string', 'required' => true, 'sanitize_callback' => function ($value) { return sanitize_text_field((string) $value); }],
+            'city'   => ['type' => 'string', 'required' => false, 'sanitize_callback' => function ($value) { return sanitize_title((string) $value); }],
         ],
         'callback'            => function (WP_REST_Request $request) {
             $result = ft_areas_lookup((string) $request->get_param('postal'), (string) $request->get_param('city'));

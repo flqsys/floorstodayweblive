@@ -48,8 +48,13 @@ add_action('wp_enqueue_scripts', function () {
     $css = FT_AREAS_DIR . '/assets/ft-areas.css';
     $js  = FT_AREAS_DIR . '/assets/ft-areas.js';
 
-    wp_enqueue_style('ft-areas-fonts', 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap', [], null);
+    wp_enqueue_style('ft-areas-fonts', 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap', [], null);
     wp_enqueue_style('ft-areas', FT_AREAS_URL . '/assets/ft-areas.css', ['ft-areas-fonts'], (string) @filemtime($css));
+    // Brand colours from the site settings (the same blue and gold as the header and homepage).
+    $site = function_exists('ft_next_homepage_settings') ? ft_next_homepage_settings() : [];
+    $blue = sanitize_hex_color($site['primary_color'] ?? '') ?: '#235bb8';
+    $gold = sanitize_hex_color($site['secondary_color'] ?? '') ?: '#cc9c2e';
+    wp_add_inline_style('ft-areas', '.ft-lp{--ft-blue:' . $blue . ';--ft-gold:' . $gold . ';}');
     wp_enqueue_script('ft-areas', FT_AREAS_URL . '/assets/ft-areas.js', [], (string) @filemtime($js), ['in_footer' => true, 'strategy' => 'defer']);
 
     $city_slug = ft_areas_is_city() ? (string) get_post_field('post_name', get_queried_object_id()) : '';
@@ -281,10 +286,11 @@ function ft_areas_render_estimate_form($city = '', $phone = '') {
     include FT_AREAS_DIR . '/templates/part-estimate-form.php';
 }
 
-function ft_areas_render_coupon($headline = '', $terms_html = '', $city = '') {
-    $headline = $headline !== '' ? $headline : ft_areas_setting('coupon_headline');
-    $text = ft_areas_setting('coupon_text');
-    $terms_html = $terms_html !== '' ? $terms_html : ft_areas_setting('coupon_terms');
-    $uid = 'ftac-' . wp_unique_id();
-    include FT_AREAS_DIR . '/templates/part-coupon.php';
+/* Newsletter band: the site's own [floors_newsletter_cta], the same form as the other pages. */
+function ft_areas_render_coupon() {
+    $html = function_exists('ft_next_newsletter_cta_shortcode') ? ft_next_newsletter_cta_shortcode() : do_shortcode('[floors_newsletter_cta]');
+    if (trim((string) $html) === '') {
+        return;
+    }
+    echo '<section class="ft-lp__news"><div class="ft-lp__news-inner">' . $html . '</div></section>'; // the shortcode escapes its own output
 }
