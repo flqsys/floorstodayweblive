@@ -79,9 +79,13 @@ add_action('admin_enqueue_scripts', function ($hook) {
     $css = FT_AREAS_DIR . '/assets/ft-areas-admin.css';
     wp_enqueue_style('ft-areas-admin', FT_AREAS_URL . '/assets/ft-areas-admin.css', [], (string) @filemtime($css));
     wp_add_inline_style('ft-areas-admin', '
-        .ftar-admin .ftar-extra input, .ftar-admin .ftar-extra select { width: 100%; }
-        .ftar-admin .ftar-extra td { vertical-align: middle; }
-        .ftar-admin .ftar-extra .button-link-delete { color: #b32d2e; }
+        .ftar-admin .ftar-extra { table-layout: fixed; width: 100%; }
+        .ftar-admin .ftar-extra th, .ftar-admin .ftar-extra td { padding: 10px 8px; vertical-align: top; }
+        .ftar-admin .ftar-extra input, .ftar-admin .ftar-extra select, .ftar-admin .ftar-extra textarea { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box; }
+        .ftar-admin .ftar-extra textarea.ftar-codes { display: block; min-height: 40px !important; height: auto; padding: 9px 12px; line-height: 1.5; resize: vertical; overflow: hidden; font-family: inherit; }
+        .ftar-admin .ftar-extra .ftar-count { display: block; margin-top: 4px; font-size: 12px; color: #5b6b7c; }
+        .ftar-admin .ftar-extra td:last-child { text-align: right; }
+        .ftar-admin .ftar-extra .button-link-delete { margin-top: 10px; padding: 0; color: #b32d2e; white-space: nowrap; }
         .ftar-admin .ftar-test-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
         .ftar-admin .ftar-test-out { margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: #f8fafc; border: 1px solid #d9e2ea; font-size: 13px; white-space: pre-wrap; }
         .ftar-admin .ftar-test-out.is-ok { background: #f0fdf4; border-color: #bbf7d0; }
@@ -170,7 +174,8 @@ function ft_areas_settings_page() {
                     <?php $card_open('Communities we visit', 'Each row is a card on /areas/ and its postal codes go into the router. Cities with their own page are added under Areas > Add a city page.'); ?>
                         <p class="description" style="margin-top:0">Postal codes: 2 characters for a whole area (L8), 3 characters (L8P) or a range (L8A-L8Z), comma-separated. Add a page address only if the city has a page somewhere else; otherwise the card books from /areas/.</p>
                         <table class="widefat striped ft-next-table ftar-extra">
-                            <thead><tr><th style="width:20%">City</th><th style="width:22%">Region</th><th>Postal codes</th><th style="width:20%">Page address (optional)</th><th style="width:70px"></th></tr></thead>
+                            <colgroup><col style="width:17%"><col style="width:19%"><col><col style="width:17%"><col style="width:64px"></colgroup>
+                            <thead><tr><th>City</th><th>Region</th><th>Postal codes</th><th>Page address (optional)</th><th></th></tr></thead>
                             <tbody data-ftar-rows>
                                 <?php foreach ($extra as $i => $row) : ?>
                                     <tr>
@@ -183,7 +188,7 @@ function ft_areas_settings_page() {
                                                 <?php endforeach; ?>
                                             </select>
                                         </td>
-                                        <td><input type="text" name="<?php echo esc_attr($opt . '[extra_cities][' . $i . '][codes]'); ?>" value="<?php echo esc_attr($row['codes']); ?>" placeholder="L8, L9A-L9C"></td>
+                                        <td><textarea class="ftar-codes" rows="1" name="<?php echo esc_attr($opt . '[extra_cities][' . $i . '][codes]'); ?>" placeholder="L8, L9A-L9C"><?php echo esc_textarea($row['codes']); ?></textarea><span class="ftar-count" data-ftar-count></span></td>
                                         <td><input type="text" name="<?php echo esc_attr($opt . '[extra_cities][' . $i . '][url]'); ?>" value="<?php echo esc_attr($row['url']); ?>" placeholder="(books on /areas/)"></td>
                                         <td><button type="button" class="button-link-delete" data-ftar-remove>Remove</button></td>
                                     </tr>
@@ -285,21 +290,36 @@ function ft_areas_settings_page() {
     <script>
     (function () {
       var body = document.querySelector('[data-ftar-rows]');
+      /* Postal codes box: grows to show every code, with a count under it. */
+      var fitCodes = function (ta) {
+        if (!ta) return;
+        ta.style.height = 'auto';
+        ta.style.height = (ta.scrollHeight + 2) + 'px';
+        var count = ta.parentNode.querySelector('[data-ftar-count]');
+        if (count) {
+          var n = ta.value.split(/[\s,]+/).filter(function (c) { return c !== ''; }).length;
+          count.textContent = n ? n + (n === 1 ? ' code' : ' codes') : '';
+        }
+      };
+      body.querySelectorAll('.ftar-codes').forEach(fitCodes);
+      body.addEventListener('input', function (e) { if (e.target.classList.contains('ftar-codes')) fitCodes(e.target); });
+      window.addEventListener('resize', function () { body.querySelectorAll('.ftar-codes').forEach(fitCodes); });
       document.querySelector('[data-ftar-add]').addEventListener('click', function () {
         var rows = body.querySelectorAll('tr');
         var clone = rows[rows.length - 1].cloneNode(true);
         var n = rows.length;
-        clone.querySelectorAll('input, select').forEach(function (el) {
+        clone.querySelectorAll('input, select, textarea').forEach(function (el) {
           el.name = el.name.replace(/\[extra_cities\]\[\d+\]/, '[extra_cities][' + n + ']');
           el.value = '';
         });
         body.appendChild(clone);
+        fitCodes(clone.querySelector('.ftar-codes'));
         clone.querySelector('input').focus();
       });
       body.addEventListener('click', function (e) {
         if (!e.target.matches('[data-ftar-remove]')) return;
         var tr = e.target.closest('tr');
-        if (body.querySelectorAll('tr').length > 1) { tr.remove(); } else { tr.querySelectorAll('input, select').forEach(function (el) { el.value = ''; }); }
+        if (body.querySelectorAll('tr').length > 1) { tr.remove(); } else { tr.querySelectorAll('input, select, textarea').forEach(function (el) { el.value = ''; }); fitCodes(tr.querySelector('.ftar-codes')); }
       });
       var out = document.getElementById('ftar-test-out');
       var input = document.getElementById('ftar-test');
