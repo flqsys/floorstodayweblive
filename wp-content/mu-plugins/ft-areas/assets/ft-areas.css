@@ -376,9 +376,17 @@
   .ft-lp .ft-lp__search .ft-lp__btn { width: 100%; }
   .ft-lp__stats > div { flex: 1 1 0; min-width: 0; padding: 14px; }
   .ft-lp__stats dt { font-size: 24px; }
-  .ft-lp__steps, .ft-lp__examples { grid-template-columns: 1fr; }
+  .ft-lp__examples { grid-template-columns: 1fr; }
+  /* Steps: 2 per row on phones, the last one full width when the count is odd. */
+  .ft-lp__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ft-lp__steps > .ft-lp__step-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ft-lp__steps .ft-lp__step-body { padding: 16px 14px; }
+  .ft-lp__steps .ft-lp__step-num { width: 34px; height: 34px; margin-bottom: 12px; font-size: 14px; border-radius: 8px; }
+  .ft-lp .ft-lp__steps .ft-lp__step-body h3 { font-size: 16px; line-height: 1.25; margin-bottom: 6px; }
+  .ft-lp__steps .ft-lp__step-body p { font-size: 13px; line-height: 1.5; }
   /* Community cards: 2 per row on phones, compact. */
   .ft-lp__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ft-lp__cards > .ft-lp__card.is-last-odd { grid-column: 1 / -1; } /* set by the filter script */
   .ft-lp .ft-lp__cards .ft-lp__card { padding: 16px 14px; border-radius: 14px; }
   .ft-lp__cards .ft-lp__card-region { font-size: 11px; margin-bottom: 6px; }
   .ft-lp .ft-lp__cards .ft-lp__card-title { font-size: 18px; margin-bottom: 6px; }
@@ -399,7 +407,8 @@
   .ft-lp__section + .ft-lp__cta, .ft-lp__section--white + .ft-lp__cta { padding-top: 56px; }
   .ft-lp__cta-inner { padding: 32px 22px; border-radius: 18px; }
   .ft-lp__cta-actions, .ft-lp__cta-actions .ft-lp__btn { width: 100%; }
-  .ft-lp { padding-bottom: 76px; }
+  /* Room for the fixed Free estimate / Call bar goes under the footer, not between the page and the footer. */
+  body.ft-areas-page { padding-bottom: 76px; }
   .ft-lp__mobile-bar {
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;

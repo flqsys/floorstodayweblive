@@ -115,14 +115,18 @@
       var compact = q.replace(/\s+/g, '').toUpperCase();
       var fsa = /^[A-Z]\d[A-Z]/.test(compact) ? compact.slice(0, 3) : '';
       var shown = 0;
+      var last = null;
       Array.prototype.forEach.call(cards, function (c) {
         var codes = ' ' + (c.getAttribute('data-codes') || '') + ' ';
         var hit = !q || c.getAttribute('data-name').indexOf(q) !== -1 ||
           (fsa ? (codes.indexOf(' ' + fsa + ' ') !== -1 || codes.indexOf(' ' + fsa.slice(0, 2) + ' ') !== -1) : false);
         var ok = (region === 'all' || c.getAttribute('data-region') === region) && hit;
         c.hidden = !ok;
-        if (ok) shown++;
+        c.classList.remove('is-last-odd');
+        if (ok) { shown++; last = c; }
       });
+      // Phones show 2 cards per row: an odd last card spans the full row.
+      if (last && shown % 2 === 1) last.classList.add('is-last-odd');
       if (emptyMsg) emptyMsg.hidden = shown > 0;
     };
     root.querySelectorAll('[data-ft-tab]').forEach(function (tab) {
@@ -136,6 +140,7 @@
       });
     });
     if (findInput) findInput.addEventListener('input', applyFilter);
+    applyFilter();
   }
 
   /* ---------------- Postal code checker ---------------- */
